@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CCNA 每日練習</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CCNA練習">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE: 冷靜、清楚、像車站時刻表一樣好讀，給零基礎的人每天照表操課
+   IDEA: 一張每天更新的「學習時刻表」：今天要搭哪幾班車（任務）一目了然
+   PICTURE: 頂部大數字的今日任務表 + 題目卡本身就是主畫面
+   COLOUR and TYPE: 白底黑字、訊號紅點綴、一個灰；Archivo 粗寬體數字 + Noto Sans TC
+   LAYOUT: 嚴格左對齊、粗頂線、大數字吊在左欄，手機單欄 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f1f1f1);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#111,#e9e9e9);--soft:light-dark(#f2f2f2,#1b1b1b);--red:#e4002b;--ok:light-dark(#0a7a3d,#3ccf7c);--card:light-dark(#fff,#151515)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+.fig{position:relative;height:240px;max-width:860px;margin:6px 0 10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;color:var(--ink)}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+.dot{width:44px;height:44px;border:1.5px solid var(--line);background:var(--bg);font:700 14px system-ui;cursor:pointer;padding:0}
+.dot.f{background:var(--ink);color:var(--bg)}.dot.c{outline:3px solid var(--red);outline-offset:1px}
+.score{font:800 clamp(72px,14vw,130px)/1 "Archivo",system-ui;font-stretch:118%}
+textarea{width:100%;max-width:640px;font:14px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+ol li{margin:4px 0}
+.review details{border-bottom:1px solid var(--line);padding:10px 0}.review summary{cursor:pointer;font-weight:700}
+.num,.en{font-family:"Archivo","Noto Sans TC",sans-serif}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+header.top{border-top:10px solid var(--line);padding:calc(18px + env(safe-area-inset-top)) max(5vw,16px) 0;max-width:1240px;margin:0 auto}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;justify-content:space-between}
+h1{font:800 clamp(30px,5vw,50px)/1.05 "Archivo","Noto Sans TC";font-stretch:112%;margin:0;letter-spacing:-.01em}
+h1 i{font-style:normal;color:var(--red)}
+h2{font:800 clamp(24px,3.2vw,34px)/1.15 "Archivo","Noto Sans TC";margin:0 0 14px;text-wrap:balance}
+h3{font-size:19px;margin:22px 0 8px}
+.sub{color:var(--mut);margin:4px 0 0}
+nav{display:flex;gap:0;overflow-x:auto;border-bottom:3px solid var(--line);margin-top:16px;scrollbar-width:none}
+nav a{flex:none;padding:12px 16px;color:var(--ink);text-decoration:none;font-weight:700;border-bottom:5px solid transparent;margin-bottom:-3px}
+nav a[aria-current=page]{border-color:var(--red);color:var(--red)}
+.view{display:none}.view.on{display:block}
+button,select,input{font:inherit;color:inherit}
+.btn{min-height:44px;padding:8px 16px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;border-radius:0}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.pri:hover{filter:brightness(.92)}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tbl{border-top:4px solid var(--line)}
+.task{display:grid;grid-template-columns:minmax(80px,140px) minmax(0,1fr) auto;gap:8px 20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.task .big{font:800 clamp(40px,7vw,68px)/1 "Archivo";font-stretch:115%}
+.task .big small{font-size:.38em;color:var(--mut);font-weight:700}
+.task .big.done{color:var(--ok)}
+.task b{font-size:19px;display:block}
+.task p{margin:2px 0 0;color:var(--mut)}
+.bar{height:8px;background:var(--soft);margin-top:8px}.bar>span{display:block;height:100%;background:var(--red)}
+.done .bar>span,.bar.ok>span{background:var(--ok)}
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:end}
+.streak{border-left:4px solid var(--line);padding-left:18px}
+.streak .n{font:800 clamp(56px,10vw,104px)/1 "Archivo";font-stretch:118%;color:var(--red)}
+.note{background:var(--soft);padding:14px 16px;border-left:4px solid var(--red);margin:18px 0}
+/* quiz */
+.qcard{border-top:6px solid var(--line);padding-top:16px;max-width:860px}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border:1.5px solid var(--line)}
+.qen{font:600 clamp(19px,2.4vw,23px)/1.5 "Archivo","Noto Sans TC";margin:14px 0 8px}
+.qzh{color:var(--mut);margin:0 0 10px;padding-left:12px;border-left:3px solid var(--mut)}
+.w{border-bottom:2px dotted var(--red);cursor:pointer}
+.w:hover{background:color-mix(in srgb,var(--red) 12%,transparent)}
+pre{background:var(--soft);padding:14px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;border-left:4px solid var(--line)}
+.opts{display:grid;gap:10px;margin:16px 0}
+.opt{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;text-align:left;padding:12px 14px;border:2px solid var(--line);background:var(--card);cursor:pointer;min-height:52px;align-items:start}
+.opt .k{font:800 18px/1.4 "Archivo";}
+.opt .oz{display:block;color:var(--mut);font-size:14px}
+.opt.sel{background:var(--soft);border-color:var(--red)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opt.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card))}
+.exp{padding:14px 16px;background:var(--soft);margin:10px 0 14px}
+.exp b.r{color:var(--ok)}.exp b.x{color:var(--red)}
+.progress{font:700 15px "Archivo";color:var(--mut)}
+/* words */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.wc{border:2px solid var(--line);padding:14px;background:var(--card);display:flex;flex-direction:column;gap:6px}
+.wc.known{border-color:var(--ok)}
+.wc .wd{font:800 24px/1.2 "Archivo";font-stretch:108%;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.wc .zh{font-weight:700}
+.wc .zh.hide{filter:blur(6px);cursor:pointer;user-select:none}
+.wc .s{font-size:14px;color:var(--mut)}
+.wc .s .en{color:var(--ink)}
+.say{display:inline-flex;align-items:center;gap:6px;background:none;border:1.5px solid var(--line);min-height:36px;padding:2px 10px;cursor:pointer;font-size:14px;font-weight:700}
+.say svg{width:16px;height:16px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.filters button{flex:none}
+.filters .on{background:var(--ink);color:var(--bg)}
+/* lessons */
+.les{border-top:2px solid var(--line)}
+.les details{border-bottom:1px solid var(--line)}
+.les summary{cursor:pointer;padding:16px 0;display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;list-style:none}
+.les summary::-webkit-details-marker{display:none}
+.les summary .n{font:800 30px/1 "Archivo";color:var(--mut)}
+.les summary b{font-size:18px}
+.les .ok{color:var(--ok);font-weight:700;font-size:14px}
+.les .body{padding:0 0 20px 68px;max-width:860px}
+.t{font-weight:700;border-bottom:2px dotted var(--red);cursor:pointer;font-family:"Archivo","Noto Sans TC"}
+table{border-collapse:collapse;width:100%;margin:10px 0}
+th,td{border-bottom:1px solid var(--mut);padding:7px 8px;text-align:left;vertical-align:top}
+th{border-bottom:2px solid var(--line)}
+/* subnet */
+.sn{max-width:760px}
+.sn .ip{font:800 clamp(30px,6vw,54px)/1.1 "Archivo";font-stretch:112%;margin:8px 0 16px;overflow-wrap:anywhere}
+.sn input{min-height:48px;font-size:20px;padding:6px 12px;border:2px solid var(--line);background:var(--card);width:min(320px,100%)}
+/* progress */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0;border-top:4px solid var(--line)}
+.kpis div{padding:14px 14px 14px 0;border-bottom:1px solid var(--line)}
+.kpis .n{font:800 44px/1 "Archivo";font-stretch:112%}
+.kpis span{color:var(--mut);font-size:14px}
+.drow{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr) 64px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--soft)}
+.drow .bar{margin:0;height:14px}
+.drow .v{text-align:right;font:700 15px "Archivo";white-space:nowrap}
+.cal{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;max-width:560px}
+.cal i{aspect-ratio:1;background:var(--soft);display:block}
+.cal i.l1{background:color-mix(in srgb,var(--red) 35%,var(--soft))}.cal i.l2{background:color-mix(in srgb,var(--red) 65%,var(--soft))}.cal i.l3{background:var(--red)}
+/* popover + toast + modal */
+#pop{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(520px,calc(100% - 24px));background:var(--card);border:3px solid var(--line);padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:20;display:none}
+#pop.on{display:block}
+#pop .wd{font:800 26px/1.2 "Archivo"}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;z-index:30;display:none;font-weight:700}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+#modal.on{display:flex}
+#modal>div{background:var(--bg);border:3px solid var(--line);padding:20px;max-width:420px}
+footer{color:var(--mut);font-size:14px}
+a{color:var(--red)}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.streak{border-left:0;border-top:4px solid var(--line);padding:12px 0 0}
+.task{grid-template-columns:76px minmax(0,1fr)}.task .act{grid-column:1/-1}.task .act .btn{width:100%}
+.les .body{padding-left:0}.les summary{grid-template-columns:40px minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:no-preference){.bar>span{transition:width .5s}.opt{transition:background .15s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div><h1>CCNA <i>每日</i>練習</h1><p class="sub">英文看不懂也沒關係：每題都有中文翻譯、點單字就能聽發音。</p></div>
+    <label class="row" style="gap:8px;font-size:14px"><span>英文語速</span>
+      <select id="rate" class="btn sm"><option value="0.6">很慢</option><option value="0.8">慢</option><option value="1">正常</option></select></label>
+  </div>
+  <nav id="nav">
+    <a href="#today">今日任務</a><a href="#quiz">題庫練習</a><a href="#exam">模擬考</a><a href="#words">英文單字</a><a href="#lessons">基礎課程</a><a href="#subnet">子網路計算</a><a href="#progress">我的成績</a><a href="#backup">提醒與備份</a>
+  </nav>
+</header>
+
+<main>
+<section class="view band" id="v-today"></section>
+<section class="view band" id="v-quiz"></section>
+<section class="view band" id="v-exam"></section>
+<section class="view band" id="v-backup"></section>
+<section class="view band" id="v-words"></section>
+<section class="view band" id="v-lessons"></section>
+<section class="view band" id="v-subnet"></section>
+<section class="view band" id="v-progress"></section>
+</main>
+
+<footer class="band">練習題為依照 CCNA 200-301 考試範圍自行編寫的原創題目（仿考試英文句型），不是真實考題。進度只存在這台裝置的瀏覽器中。</footer>
+
+<div id="pop" role="dialog" aria-live="polite"></div>
+<div id="toast" role="status"></div>
+<div id="modal"><div id="mbox"></div></div>
+
+<script>
+{
+/* ================= DATA ================= */
+const DOM={f:'網路基礎',s:'網路存取（交換）',r:'IP 連線（路由）',v:'IP 服務',x:'安全基礎',a:'自動化'};
+const WCAT={e:'考題英文',f:'網路基礎',s:'交換',r:'路由',v:'服務',x:'安全',a:'自動化'};
+/* vocab: [word, 中文, 例句, 例句中文, 分類, 朗讀用文字(可省)] */
+const V=[
+['which','哪一個','Which protocol is reliable?','哪個協定是可靠的？','e'],
+['choose two','選兩個（複選）','Which two statements are true? (Choose two.)','哪兩個敘述正確？（選兩個）','e'],
+['refer to the exhibit','請參考附圖','Refer to the exhibit. Which route is used?','請看附圖。會使用哪條路由？','e'],
+['statement','敘述；說法','Which statement describes a VLAN?','哪個敘述在描述 VLAN？','e'],
+['describe','描述','Which statement describes UDP?','哪個敘述描述 UDP？','e'],
+['purpose','目的；用途','What is the purpose of DHCP?','DHCP 的目的是什麼？','e'],
+['function','功能','What is the function of DNS?','DNS 的功能是什麼？','e'],
+['default','預設的','VLAN 1 is the default VLAN.','VLAN 1 是預設 VLAN。','e'],
+['configure','設定','The engineer must configure a static route.','工程師必須設定一條靜態路由。','e'],
+['command','指令','Which command shows the routing table?','哪個指令會顯示路由表？','e'],
+['verify','驗證；確認','Use show commands to verify the configuration.','用 show 指令確認設定。','e'],
+['troubleshoot','疑難排解；找問題','The engineer must troubleshoot the connection.','工程師必須排查這個連線問題。','e'],
+['engineer','工程師','A network engineer is configuring a switch.','一位網路工程師正在設定交換器。','e'],
+['administrator','管理員','The administrator wants to secure the router.','管理員想要保護路由器。','e'],
+['requirement','需求；要求','Which configuration meets the requirement?','哪個設定符合需求？','e'],
+['ensure','確保','Ensure that only SSH is allowed.','確保只允許 SSH。','e'],
+['prevent','防止','STP prevents Layer 2 loops.','STP 防止第二層迴圈。','e'],
+['allow','允許','The ACL must allow web traffic.','ACL 必須允許網頁流量。','e'],
+['deny','拒絕','The ACL denies traffic from this host.','這個 ACL 拒絕來自這台主機的流量。','e'],
+['permit','允許（ACL 用語）','permit tcp any any eq 443','允許任何 TCP 443 流量','e'],
+['forward','轉送','The switch forwards the frame.','交換器轉送這個訊框。','e'],
+['drop','丟棄','The router drops the packet.','路由器丟棄這個封包。','e'],
+['assign','指派；分配','DHCP assigns IP addresses to hosts.','DHCP 分配 IP 位址給主機。','e'],
+['reachable','可到達的','The server is not reachable.','這台伺服器連不到。','e'],
+['connectivity','連線（能力）','Ping is used to test connectivity.','ping 用來測試連線。','e'],
+['characteristic','特性','Which is a characteristic of TCP?','哪個是 TCP 的特性？','e'],
+['benefit','好處','What is a benefit of using VLANs?','使用 VLAN 的好處是什麼？','e'],
+['automatically','自動地','Hosts receive addresses automatically.','主機自動取得位址。','e'],
+['manually','手動地','The route was configured manually.','這條路由是手動設定的。','e'],
+['identify','識別；辨認','A MAC address identifies a network card.','MAC 位址用來識別網卡。','e'],
+['support','支援','The switch supports 802.1Q.','這台交換器支援 802.1Q。','e'],
+['redundancy','備援；容錯','HSRP provides gateway redundancy.','HSRP 提供閘道備援。','e'],
+['traffic','流量','QoS prioritizes voice traffic.','QoS 優先處理語音流量。','e'],
+['enable','啟用','Enable PortFast on access ports.','在存取埠啟用 PortFast。','e'],
+['disable','停用','Disable unused ports.','停用沒在用的連接埠。','e'],
+['network','網路','A network connects many devices.','網路連接許多設備。','f'],
+['host','主機（電腦等終端）','Each host needs an IP address.','每台主機都需要 IP 位址。','f'],
+['packet','封包（第3層的資料單位）','The router forwards packets.','路由器轉送封包。','f'],
+['frame','訊框（第2層的資料單位）','The switch reads the frame header.','交換器讀取訊框標頭。','f'],
+['segment','區段（第4層的資料單位）','TCP retransmits lost segments.','TCP 重傳遺失的區段。','f'],
+['protocol','協定；通訊規則','HTTP is an application protocol.','HTTP 是應用層協定。','f'],
+['layer','層','The OSI model has seven layers.','OSI 模型有七層。','f'],
+['header','標頭','The IP header contains addresses.','IP 標頭包含位址。','f'],
+['address','位址','Every device has a MAC address.','每個設備都有 MAC 位址。','f'],
+['subnet','子網路','Hosts in the same subnet can talk directly.','同一子網路的主機可直接溝通。','f'],
+['subnet mask','子網路遮罩','255.255.255.0 is a subnet mask.','255.255.255.0 是子網路遮罩。','f'],
+['prefix','前綴（/24 這種寫法）','A /24 prefix has 256 addresses.','/24 前綴有 256 個位址。','f'],
+['default gateway','預設閘道','The default gateway is usually the router.','預設閘道通常是路由器。','f'],
+['broadcast','廣播','A broadcast is sent to all hosts.','廣播會送給所有主機。','f'],
+['unicast','單播（一對一）','A unicast goes to one host.','單播只送給一台主機。','f'],
+['multicast','多播（一對一群）','OSPF uses multicast.','OSPF 使用多播。','f'],
+['bandwidth','頻寬','Fiber has high bandwidth.','光纖頻寬很高。','f'],
+['latency','延遲','Voice traffic needs low latency.','語音流量需要低延遲。','f'],
+['port','連接埠（實體孔或 TCP/UDP 號碼）','HTTPS uses port 443.','HTTPS 使用 443 埠。','f'],
+['reliable','可靠的','TCP is reliable.','TCP 是可靠的。','f'],
+['connection-oriented','連線導向的','TCP is connection-oriented.','TCP 是連線導向的。','f'],
+['connectionless','非連線導向的','UDP is connectionless.','UDP 是非連線導向的。','f'],
+['handshake','交握','TCP uses a three-way handshake.','TCP 使用三向交握。','f'],
+['acknowledge','確認收到','TCP acknowledges received data.','TCP 會確認收到的資料。','f'],
+['encapsulation','封裝','Encapsulation adds a header at each layer.','封裝在每一層加上標頭。','f'],
+['private','私有的','192.168.1.1 is a private address.','192.168.1.1 是私有位址。','f'],
+['public','公有的','A public address is used on the internet.','公有位址用在網際網路上。','f'],
+['link-local','鏈路本地（只在同一條線路有效）','IPv6 link-local addresses start with FE80.','IPv6 鏈路本地位址以 FE80 開頭。','f'],
+['wireless','無線','Wireless clients connect to an access point.','無線用戶端連到無線基地台。','f'],
+['access point','無線基地台（AP）','The access point broadcasts an SSID.','無線基地台廣播 SSID。','f'],
+['cable','線材；網路線','Use a straight-through cable.','使用直通線。','f'],
+['straight-through','直通線','A PC connects to a switch with a straight-through cable.','PC 用直通線接交換器。','f'],
+['collision','碰撞','Hubs create collisions.','集線器會產生碰撞。','f'],
+['duplex','雙工（full=同時收發）','Full duplex sends and receives at the same time.','全雙工可以同時收發。','f'],
+['overlap','重疊','Channels 1, 6 and 11 do not overlap.','頻道 1、6、11 不會重疊。','f'],
+['switch','交換器','A switch connects hosts in a LAN.','交換器連接區域網路內的主機。','s'],
+['VLAN','虛擬區域網路','Each VLAN is a separate broadcast domain.','每個 VLAN 是獨立的廣播網域。','s','vee lan'],
+['trunk','主幹（可承載多個 VLAN 的連線）','A trunk carries traffic for many VLANs.','主幹承載多個 VLAN 的流量。','s'],
+['access port','存取埠（只屬於一個 VLAN）','An access port belongs to one VLAN.','存取埠只屬於一個 VLAN。','s'],
+['tag','標籤','802.1Q adds a tag to the frame.','802.1Q 在訊框中加入標籤。','s'],
+['native VLAN','原生 VLAN（不加標籤）','Frames in the native VLAN are untagged.','原生 VLAN 的訊框不加標籤。','s','native vee lan'],
+['Spanning Tree','擴展樹協定（STP）','Spanning Tree blocks redundant links.','擴展樹會阻擋多餘的連線。','s'],
+['root bridge','根橋','The switch with the lowest bridge ID becomes the root bridge.','bridge ID 最低的交換器成為根橋。','s'],
+['loop','迴圈','A Layer 2 loop causes a broadcast storm.','第二層迴圈會造成廣播風暴。','s'],
+['MAC address','MAC 位址（實體位址）','A MAC address is 48 bits long.','MAC 位址長 48 位元。','s','mack address'],
+['flood','氾濫轉送（往所有埠送）','The switch floods unknown unicast frames.','交換器會氾濫轉送未知的單播訊框。','s'],
+['EtherChannel','以太通道（多條線綁成一條）','EtherChannel bundles several links.','以太通道把多條線綁在一起。','s'],
+['neighbor','鄰居（直接相連的設備）','CDP discovers neighbors.','CDP 會找出鄰居設備。','s'],
+['router','路由器','A router connects different networks.','路由器連接不同的網路。','r'],
+['route','路由；路徑','The router chooses the best route.','路由器選擇最佳路由。','r'],
+['routing table','路由表','Use show ip route to see the routing table.','用 show ip route 查看路由表。','r'],
+['static route','靜態路由（手動設定）','A static route is configured manually.','靜態路由是手動設定的。','r'],
+['default route','預設路由','A default route matches all destinations.','預設路由符合所有目的地。','r'],
+['next hop','下一跳（下一個路由器）','The next hop is 10.0.0.2.','下一跳是 10.0.0.2。','r'],
+['administrative distance','管理距離（路由可信度，越小越好）','Connected routes have an administrative distance of 0.','直連路由的管理距離是 0。','r'],
+['metric','度量值（衡量路徑好壞）','OSPF uses cost as its metric.','OSPF 用 cost 當度量值。','r'],
+['cost','成本（OSPF 度量值）','A faster link has a lower cost.','越快的連線成本越低。','r'],
+['longest prefix match','最長前綴匹配','The router uses the longest prefix match.','路由器採用最長前綴匹配。','r'],
+['destination','目的地','The destination IP address is 8.8.8.8.','目的 IP 是 8.8.8.8。','r'],
+['source','來源','A standard ACL checks the source address.','標準 ACL 檢查來源位址。','r'],
+['DHCP','動態主機設定協定','DHCP gives IP addresses to hosts.','DHCP 給主機 IP 位址。','v'],
+['DNS','網域名稱系統','DNS resolves names to IP addresses.','DNS 把名稱解析成 IP 位址。','v'],
+['resolve','解析','DNS resolves www.cisco.com.','DNS 解析 www.cisco.com。','v'],
+['NAT','網路位址轉換','NAT translates private addresses.','NAT 轉換私有位址。','v','nat'],
+['translate','轉換；翻譯','The router translates the address.','路由器轉換這個位址。','v'],
+['NTP','網路時間協定','NTP synchronizes clocks.','NTP 同步時鐘。','v'],
+['synchronize','同步','Devices synchronize time with NTP.','設備透過 NTP 同步時間。','v'],
+['Syslog','系統日誌','Syslog messages have severity levels.','Syslog 訊息有嚴重等級。','v','sys log'],
+['severity','嚴重程度','Level 0 is the highest severity.','等級 0 是最嚴重的。','v'],
+['SNMP','簡易網路管理協定','SNMP is used to monitor devices.','SNMP 用來監控設備。','v'],
+['QoS','服務品質','QoS gives priority to voice.','QoS 讓語音優先。','v','Q O S'],
+['priority','優先權','Voice packets get high priority.','語音封包有高優先權。','v'],
+['password','密碼','Use a strong password.','使用強密碼。','x'],
+['encrypt','加密','SSH encrypts the session.','SSH 會加密連線。','x'],
+['authenticate','驗證身分','Users must authenticate before login.','使用者登入前必須驗證身分。','x'],
+['ACL','存取控制清單','The ACL filters traffic.','ACL 過濾流量。','x','A C L'],
+['filter','過濾','An ACL can filter packets.','ACL 可以過濾封包。','x'],
+['firewall','防火牆','A firewall blocks unwanted traffic.','防火牆阻擋不想要的流量。','x'],
+['threat','威脅','Malware is a common threat.','惡意軟體是常見的威脅。','x'],
+['vulnerability','弱點；漏洞','Attackers exploit a vulnerability.','攻擊者利用漏洞。','x'],
+['attack','攻擊','Phishing is a social engineering attack.','網路釣魚是社交工程攻擊。','x'],
+['phishing','網路釣魚','Phishing emails steal passwords.','釣魚郵件會偷密碼。','x'],
+['port security','連接埠安全','Port security limits MAC addresses.','連接埠安全限制 MAC 位址數量。','x'],
+['violation','違規','A violation shuts down the port.','違規時會關閉連接埠。','x'],
+['AAA','認證、授權、計帳','AAA controls who can log in.','AAA 控制誰可以登入。','x','triple A'],
+['VPN','虛擬私人網路','A VPN creates a secure tunnel.','VPN 建立安全通道。','x'],
+['controller','控制器','The controller manages many devices.','控制器管理許多設備。','a'],
+['API','應用程式介面','A REST API uses HTTP.','REST API 使用 HTTP。','a','A P I'],
+['JSON','一種資料格式（大括號 + 鍵值）','JSON uses key-value pairs.','JSON 使用鍵值對。','a','jason'],
+['key-value pair','鍵值對','"name": "R1" is a key-value pair.','"name": "R1" 是一組鍵值對。','a'],
+['plane','平面（功能層）','The control plane builds the routing table.','控制平面建立路由表。','a'],
+['northbound','北向（控制器往上接應用程式）','A northbound API talks to applications.','北向 API 與應用程式溝通。','a'],
+['southbound','南向（控制器往下接設備）','A southbound API talks to devices.','南向 API 與設備溝通。','a'],
+['automation','自動化','Automation reduces human errors.','自動化減少人為錯誤。','a'],
+['playbook','劇本（Ansible 的設定檔）','Ansible playbooks are written in YAML.','Ansible 劇本用 YAML 寫成。','a'],
+['agentless','無代理程式（不用在設備上裝軟體）','Ansible is agentless.','Ansible 不需要代理程式。','a'],
+['retrieve','取得；讀取','GET retrieves data.','GET 用來取得資料。','a'],
+];
+const VW={};V.forEach((v,i)=>VW[v[0].toLowerCase()]=i);
+
+/* questions: d=domain q=英文 z=中文 o=選項 oz=選項中文 a=答案(數字或陣列) x=詳解 ex=附圖 */
+const Q=[
+{d:'f',q:'Which layer of the OSI model is responsible for logical addressing and routing?',z:'OSI 模型的哪一層負責「邏輯位址」與「路由」？',o:['Data Link layer','Network layer','Transport layer','Session layer'],oz:['資料連結層（第2層）','網路層（第3層）','傳輸層（第4層）','會議層（第5層）'],a:1,x:'第 3 層「網路層」處理 IP 位址（邏輯位址）並決定路由，路由器就工作在這層。口訣：L2 看 MAC（交換器）、L3 看 IP（路由器）、L4 看 Port（TCP/UDP）。'},
+{d:'f',q:'Which device forwards frames based on the destination MAC address?',z:'哪種設備根據「目的 MAC 位址」轉送訊框？',o:['Hub','Switch','Router','Modem'],oz:['集線器','交換器','路由器','數據機'],a:1,x:'交換器（Switch）是第 2 層設備，看 MAC 位址決定往哪個埠送。路由器看 IP 位址；集線器不看任何位址，收到什麼就往所有埠送。'},
+{d:'f',q:'How many bits are in an IPv4 address?',z:'一個 IPv4 位址有幾個位元（bit）？',o:['8','16','32','128'],a:2,x:'IPv4 是 32 位元，分成 4 組、每組 8 位元（叫 octet），例如 192.168.1.1。IPv6 是 128 位元。'},
+{d:'f',q:'Which two IPv4 address ranges are private? (Choose two.)',z:'哪兩個是「私有」IPv4 位址範圍？（選兩個）',o:['10.0.0.0/8','172.32.0.0/16','192.168.0.0/16','169.254.0.0/16'],oz:['','（注意：172.32 不在私有範圍）','','（自動私人 IP，APIPA）'],a:[0,2],x:'RFC 1918 私有位址只有三段：10.0.0.0/8、172.16.0.0/12（172.16～172.31）、192.168.0.0/16。169.254.x.x 是電腦拿不到 DHCP 時自己給自己的位址（APIPA），不算 RFC 1918 私有位址。'},
+{d:'f',q:'Which protocol provides reliable, connection-oriented delivery?',z:'哪個協定提供「可靠的、連線導向的」傳送？',o:['UDP','TCP','IP','ICMP'],a:1,x:'TCP 會先三向交握建立連線、確認收到（ACK）、遺失會重傳，所以可靠。UDP 不建立連線、不確認，速度快但不保證送到。'},
+{d:'f',q:'Which TCP flags are used, in order, in the three-way handshake?',z:'TCP 三向交握依序使用哪些旗標？',o:['SYN, SYN-ACK, ACK','SYN, ACK, FIN','ACK, SYN, RST','FIN, ACK, SYN'],a:0,x:'用戶端送 SYN（我想連線）→ 伺服器回 SYN-ACK（好，我也要連）→ 用戶端回 ACK（收到）。FIN 是結束連線，RST 是強制重置。'},
+{d:'f',q:'Which default port does HTTPS use?',z:'HTTPS 預設使用哪個連接埠號碼？',o:['80','443','22','53'],a:1,x:'必背埠號：FTP 20/21、SSH 22、Telnet 23、SMTP 25、DNS 53、DHCP 67/68、HTTP 80、HTTPS 443、SNMP 161、Syslog 514。'},
+{d:'f',q:'How many usable host addresses are available in a /26 subnet?',z:'一個 /26 子網路有幾個「可用」主機位址？',o:['30','62','64','126'],a:1,x:'主機位元 = 32 − 26 = 6，2⁶ = 64 個位址，扣掉「網路位址」和「廣播位址」兩個 → 62 個可用。公式：2ⁿ − 2。'},
+{d:'f',q:'What is the broadcast address of the subnet 192.168.1.64/27?',z:'子網路 192.168.1.64/27 的廣播位址是什麼？',o:['192.168.1.63','192.168.1.95','192.168.1.96','192.168.1.127'],a:1,x:'/27 的區塊大小是 32（256 − 224）。所以子網路是 64～95：64 是網路位址，95 是廣播位址，可用主機是 65～94。'},
+{d:'f',q:'Which subnet mask is equal to /24?',z:'哪個子網路遮罩等於 /24？',o:['255.0.0.0','255.255.0.0','255.255.255.0','255.255.255.128'],a:2,x:'/24 表示前 24 個位元是 1：11111111.11111111.11111111.00000000 = 255.255.255.0。/8 = 255.0.0.0，/16 = 255.255.0.0，/25 = 255.255.255.128。'},
+{d:'f',q:'Which IPv6 prefix identifies a link-local address?',z:'哪個 IPv6 前綴代表「鏈路本地（link-local）」位址？',o:['2000::/3','FE80::/10','FF00::/8','FC00::/7'],oz:['全球單播（像公有 IP）','鏈路本地','多播','唯一本地（像私有 IP）'],a:1,x:'FE80::/10 是 link-local，只在同一條線路上有效，每個啟用 IPv6 的介面都會自動有一個。2000::/3 是可上網的全球單播位址；FF00::/8 是多播。'},
+{d:'f',q:'Which statement describes UDP?',z:'哪個敘述是在描述 UDP？',o:['It is connectionless and does not acknowledge received data.','It uses a three-way handshake.','It retransmits lost segments.','It guarantees that data arrives in order.'],oz:['非連線導向、不確認收到的資料','使用三向交握','會重傳遺失的區段','保證資料依序到達'],a:0,x:'UDP 不建立連線、不確認、不重傳，適合語音、影音、DNS 查詢這類「要快、掉一點沒關係」的流量。其他三個選項都是 TCP 的特性。'},
+{d:'f',q:'Which cable type is traditionally used to connect a PC to a switch?',z:'傳統上 PC 連接交換器要用哪一種線？',o:['Straight-through','Crossover','Rollover','Coaxial'],oz:['直通線','跳線（交叉線）','翻轉線（console 線）','同軸電纜'],a:0,x:'不同類設備（PC↔交換器、交換器↔路由器）用直通線；同類設備（交換器↔交換器、PC↔PC）傳統用交叉線。Rollover 是接 console 管理用。現在多數設備有 Auto-MDIX 會自動調整。'},
+{d:'f',q:'In a two-tier (collapsed core) campus design, which two layers are combined?',z:'在兩層式（collapsed core）園區網路架構中，哪兩層被合併？',o:['Core and distribution','Distribution and access','Access and core','Core and WAN'],oz:['核心層與分配層','分配層與存取層','存取層與核心層','核心層與廣域網路'],a:0,x:'三層架構：Core（核心）、Distribution（分配/匯聚）、Access（存取，接使用者）。小型網路把 Core 和 Distribution 合併，就叫 collapsed core。'},
+{d:'f',q:'Which 2.4 GHz Wi-Fi channels do not overlap?',z:'2.4 GHz Wi-Fi 的哪一組頻道彼此「不重疊」？',o:['1, 6, 11','1, 5, 9','2, 7, 12','3, 6, 9'],a:0,x:'2.4 GHz 只有 1、6、11 三個不重疊頻道，所以相鄰 AP 要錯開使用。5 GHz 的不重疊頻道多很多。'},
+{d:'s',q:'What is the main purpose of a VLAN?',z:'VLAN 的主要目的是什麼？',o:['To divide a switch into separate broadcast domains','To increase the maximum cable length','To connect the LAN to the internet','To encrypt all traffic'],oz:['把一台交換器切成多個獨立的廣播網域','增加網路線最大長度','把區域網路連到網際網路','加密所有流量'],a:0,x:'VLAN 讓一台實體交換器變成好幾台「邏輯交換器」，每個 VLAN 是獨立的廣播網域。不同 VLAN 之間要互通，需要路由器或三層交換器。'},
+{d:'s',q:'Which IEEE standard is used to tag frames on a trunk link?',z:'在主幹（trunk）連線上，用哪個 IEEE 標準替訊框加上 VLAN 標籤？',o:['802.3','802.1Q','802.11','802.1X'],oz:['乙太網路','VLAN 標籤（dot1q）','無線網路','連接埠認證'],a:1,x:'802.1Q（念 dot-one-Q）在訊框中插入 4 位元組的標籤，標示這個訊框屬於哪個 VLAN。Native VLAN 的訊框不加標籤。'},
+{d:'s',q:'What is the default VLAN on a Cisco switch?',z:'Cisco 交換器的預設 VLAN 是哪一個？',o:['VLAN 0','VLAN 1','VLAN 99','VLAN 1002'],a:1,x:'出廠時所有埠都在 VLAN 1。為了安全，建議把使用者移到其他 VLAN，並把 native VLAN 改成沒在用的 VLAN。'},
+{d:'s',q:'Which protocol prevents Layer 2 loops?',z:'哪個協定可以防止第二層迴圈？',o:['OSPF','STP','HSRP','CDP'],a:1,x:'STP（Spanning Tree Protocol，擴展樹）會把多餘的連線設成 blocking，避免廣播風暴。OSPF 是路由協定，HSRP 是閘道備援，CDP 是鄰居探索。'},
+{d:'s',q:'How is the root bridge elected in STP?',z:'STP 如何選出根橋（root bridge）？',o:['The switch with the lowest bridge ID wins','The switch with the highest MAC address wins','The switch with the most ports wins','The switch that boots first wins'],oz:['Bridge ID 最低的交換器勝出','MAC 位址最大的勝出','連接埠最多的勝出','最先開機的勝出'],a:0,x:'Bridge ID = 優先值（預設 32768）+ MAC 位址。比「最低」：先比優先值，一樣的話比 MAC 位址，MAC 越小越優先。'},
+{d:'s',q:'Which EtherChannel negotiation protocol is an IEEE open standard?',z:'哪個 EtherChannel 協商協定是 IEEE 開放標準？',o:['PAgP','LACP','VTP','DTP'],a:1,x:'LACP（802.3ad）是開放標準，各廠牌都能用；PAgP 是 Cisco 專有。VTP、DTP 也是 Cisco 專有，但跟 EtherChannel 無關。'},
+{d:'s',q:'Which Cisco proprietary protocol discovers directly connected Cisco devices?',z:'哪個 Cisco 專有協定可以找出直接相連的 Cisco 設備？',o:['LLDP','CDP','ARP','NTP'],a:1,x:'CDP（Cisco Discovery Protocol）是 Cisco 專有；LLDP 是開放標準（802.1AB），功能類似。查看指令：show cdp neighbors。'},
+{d:'s',q:'Which command displays the MAC address table on a Cisco switch?',z:'哪個指令會顯示 Cisco 交換器的 MAC 位址表？',o:['show mac address-table','show ip route','show vlan brief','show running-config'],oz:['顯示 MAC 位址表','顯示路由表','顯示 VLAN 摘要','顯示目前設定'],a:0,x:'show mac address-table 列出每個 MAC 位址在哪個埠、哪個 VLAN。這四個 show 指令都很常考，最好全部記住它們在看什麼。'},
+{d:'s',q:'What does a switch do when it receives a unicast frame with an unknown destination MAC address?',z:'交換器收到一個「目的 MAC 不在表中」的單播訊框時，會怎麼做？',o:['It floods the frame out all ports in the same VLAN except the receiving port','It drops the frame','It sends the frame back to the source','It forwards the frame only to the router'],oz:['往同 VLAN 中除了收到的埠以外的所有埠送出（氾濫）','丟棄訊框','送回給來源','只送給路由器'],a:0,x:'交換器的三個動作：學習（記下來源 MAC）、轉送（知道目的地就送到那個埠）、氾濫（不知道就全部送，除了進來的那個埠）。'},
+{d:'s',q:'What is the effect of enabling PortFast on an access port?',z:'在存取埠啟用 PortFast 有什麼效果？',o:['The port moves to the forwarding state immediately','The port becomes a trunk','The port is shut down','The port speed is doubled'],oz:['連接埠立刻進入轉送狀態','連接埠變成 trunk','連接埠被關閉','速度加倍'],a:0,x:'PortFast 讓埠跳過 STP 的 listening/learning 階段，直接開始轉送，電腦插上就能用。只能用在接終端設備（電腦、印表機）的埠，不能接交換器。'},
+{d:'s',q:'Which device centrally manages many lightweight access points?',z:'哪種設備可以集中管理許多輕量型（lightweight）無線基地台？',o:['Wireless LAN Controller (WLC)','Repeater','Hub','Modem'],oz:['無線區域網路控制器','中繼器','集線器','數據機'],a:0,x:'輕量型 AP 本身不存設定，由 WLC 集中管理，兩者之間用 CAPWAP 通道溝通。自主型（autonomous）AP 則是每台各自設定。'},
+{d:'s',q:'Which command assigns an access port to VLAN 10?',z:'哪個指令可以把存取埠指派到 VLAN 10？',o:['switchport access vlan 10','vlan 10 access','ip vlan 10','switchport trunk vlan 10'],a:0,x:'在介面模式下：switchport mode access，然後 switchport access vlan 10。另外三個都不是正確的 Cisco 指令。'},
+{d:'r',q:'Which route source has the lowest administrative distance?',z:'哪種路由來源的管理距離（AD）最低？',o:['Directly connected','Static','OSPF','RIP'],oz:['直接連接','靜態路由','OSPF','RIP'],a:0,x:'AD 越小越可信：直連 0、靜態 1、eBGP 20、EIGRP 90、OSPF 110、RIP 120。同一個目的地有多個來源時，選 AD 最小的。'},
+{d:'r',q:'What is the default administrative distance of OSPF?',z:'OSPF 的預設管理距離是多少？',o:['90','100','110','120'],a:2,x:'OSPF = 110（考試超常考）。EIGRP = 90、RIP = 120、靜態 = 1、直連 = 0。'},
+{d:'r',q:'Which command configures a default static route?',z:'哪個指令可以設定一條「預設靜態路由」？',o:['ip route 0.0.0.0 0.0.0.0 10.1.1.1','ip route 255.255.255.255 0.0.0.0 10.1.1.1','ip default 10.1.1.1','route default 10.1.1.1'],a:0,x:'預設路由 = 目的地 0.0.0.0、遮罩 0.0.0.0（代表「任何地方」），後面接下一跳。在路由表中會顯示為 S* 0.0.0.0/0。'},
+{d:'r',q:'A router has routes to 10.0.0.0/8, 10.1.0.0/16, and 10.1.1.0/24. Which route is used for a packet sent to 10.1.1.5?',z:'路由器有 10.0.0.0/8、10.1.0.0/16、10.1.1.0/24 三條路由。送往 10.1.1.5 的封包會用哪一條？',o:['10.0.0.0/8','10.1.0.0/16','10.1.1.0/24','The default route'],oz:['','','','預設路由'],a:2,x:'三條都符合，但路由器採用「最長前綴匹配」（longest prefix match）：前綴越長（/24 > /16 > /8）越精確，就選它。這規則比 AD 更優先。'},
+{d:'r',q:'What does OSPF use as its metric?',z:'OSPF 用什麼當度量值（metric）？',o:['Hop count','Cost','Delay only','Administrative distance'],oz:['跳數','成本（cost）','只有延遲','管理距離'],a:1,x:'OSPF 的 cost = 參考頻寬（預設 100 Mbps）÷ 介面頻寬，越快的線 cost 越低。RIP 用跳數（hop count）。'},
+{d:'r',q:'Which first hop redundancy protocol is Cisco proprietary?',z:'哪個第一跳備援協定（FHRP）是 Cisco 專有？',o:['HSRP','VRRP','LACP','STP'],a:0,x:'HSRP 和 GLBP 是 Cisco 專有；VRRP 是開放標準。FHRP 讓兩台路由器共用一個虛擬 IP 當預設閘道，一台壞了另一台接手。'},
+{d:'r',q:"In the output of show ip route, what does the code 'O' mean?",z:'在 show ip route 的輸出中，代碼「O」代表什麼？',o:['Static','Connected','OSPF','Local'],a:2,x:'路由代碼：C = 直連、L = 本機介面位址、S = 靜態、S* = 預設靜態、O = OSPF、D = EIGRP、R = RIP。'},
+{d:'r',q:'Refer to the exhibit. Which next hop will R1 use to forward a packet to 172.16.1.1?',z:'請看附圖。R1 會把送往 172.16.1.1 的封包交給哪個下一跳？',ex:'R1# show ip route\nGateway of last resort is 10.0.0.2 to network 0.0.0.0\n\nS*   0.0.0.0/0 [1/0] via 10.0.0.2\nC    10.0.0.0/30 is directly connected, GigabitEthernet0/0\nL    10.0.0.1/32 is directly connected, GigabitEthernet0/0\nO    192.168.5.0/24 [110/2] via 10.0.0.2, 00:01:10, GigabitEthernet0/0',o:['10.0.0.2','R1 drops the packet','GigabitEthernet0/1','192.168.5.1'],oz:['','R1 丟棄封包','',''],a:0,x:'路由表裡沒有任何 172.16.x.x 的路由，所以會使用預設路由 S* 0.0.0.0/0 via 10.0.0.2（gateway of last resort，最後手段的閘道）。如果連預設路由都沒有，才會丟棄。'},
+{d:'r',q:'Which two parameters must match for two routers to become OSPF neighbors? (Choose two.)',z:'兩台路由器要成為 OSPF 鄰居，哪兩個參數必須一致？（選兩個）',o:['Hello and dead timers','Router ID','Area ID','Hostname'],oz:['Hello 與 Dead 計時器','路由器 ID','區域 ID','主機名稱'],a:[0,2],x:'成為鄰居的條件：同一個 area、hello/dead 計時器相同、同一個子網路、認證相同、MTU 相同。Router ID 反而必須「不同」；主機名稱無關。'},
+{d:'v',q:'Which protocol automatically assigns IP addresses to hosts?',z:'哪個協定會自動分配 IP 位址給主機？',o:['DNS','DHCP','NTP','SNMP'],a:1,x:'DHCP 的四個步驟叫 DORA：Discover（找）→ Offer（提供）→ Request（請求）→ Acknowledge（確認）。'},
+{d:'v',q:'What is the function of DNS?',z:'DNS 的功能是什麼？',o:['It resolves hostnames to IP addresses','It assigns IP addresses','It synchronizes time','It translates private addresses to public addresses'],oz:['把主機名稱解析成 IP 位址','分配 IP 位址','同步時間','把私有位址轉成公有位址'],a:0,x:'DNS 像電話簿：你輸入 www.cisco.com，DNS 告訴你它的 IP。分配 IP 是 DHCP、同步時間是 NTP、位址轉換是 NAT。'},
+{d:'v',q:'What is the main purpose of NAT?',z:'NAT 的主要目的是什麼？',o:['To translate private IP addresses to public IP addresses','To assign IP addresses to hosts','To prevent Layer 2 loops','To encrypt traffic'],oz:['把私有 IP 轉換成公有 IP','分配 IP 給主機','防止第二層迴圈','加密流量'],a:0,x:'私有 IP 不能直接上網，NAT 在路由器上把它換成公有 IP。這也節省了公有 IPv4 位址。'},
+{d:'v',q:'Which type of NAT allows many inside hosts to share one public IP address by using port numbers?',z:'哪種 NAT 讓許多內部主機用「連接埠號碼」區分，共用一個公有 IP？',o:['Static NAT','Dynamic NAT','PAT (NAT overload)','NAT64'],oz:['靜態 NAT（一對一固定）','動態 NAT（從位址池借）','PAT（NAT 多載）','IPv6↔IPv4 轉換'],a:2,x:'PAT（Port Address Translation）又叫 NAT overload，家用路由器就是這種：全家設備共用一個公有 IP，用不同的埠號區分。設定指令結尾有 overload 這個字。'},
+{d:'v',q:'Which protocol synchronizes the clocks of network devices?',z:'哪個協定負責同步網路設備的時鐘？',o:['NTP','SNMP','TFTP','FTP'],a:0,x:'NTP（Network Time Protocol）用 UDP 123。時間正確很重要，因為 Syslog 日誌和憑證都依賴正確時間。'},
+{d:'v',q:'Which Syslog severity level is the most severe?',z:'哪個 Syslog 嚴重等級「最嚴重」？',o:['0 – Emergency','3 – Error','5 – Notification','7 – Debugging'],oz:['0 緊急','3 錯誤','5 通知','7 除錯'],a:0,x:'數字越小越嚴重：0 Emergency、1 Alert、2 Critical、3 Error、4 Warning、5 Notification、6 Informational、7 Debugging。英文口訣：Every Awesome Cisco Engineer Will Need Ice cream Daily。'},
+{d:'v',q:'Which command lets a router forward DHCP requests to a server on another subnet?',z:'哪個指令讓路由器把 DHCP 請求轉送到另一個子網路的伺服器？',o:['ip helper-address','ip dhcp pool','ip nat inside','ip default-gateway'],a:0,x:'DHCP Discover 是廣播，路由器預設不轉送廣播。在面向用戶端的介面設定 ip helper-address <伺服器IP>，路由器就會幫忙轉送（DHCP relay）。'},
+{d:'v',q:'What is the purpose of QoS?',z:'QoS 的目的是什麼？',o:['To prioritize important traffic such as voice','To encrypt traffic','To assign VLANs','To resolve hostnames'],oz:['優先處理重要流量（例如語音）','加密流量','分配 VLAN','解析主機名稱'],a:0,x:'QoS（服務品質）在網路擁塞時決定誰先走。語音和視訊對延遲、抖動很敏感，所以通常給最高優先權。'},
+{d:'v',q:'Which protocol is used to monitor and manage network devices?',z:'哪個協定用來監控與管理網路設備？',o:['SNMP','SMTP','SSH','STP'],oz:['簡易網路管理協定','郵件傳送協定','安全遠端連線','擴展樹'],a:0,x:'SNMP 讓管理系統向設備讀取狀態（get）或接收警報（trap）。SNMPv3 有加密與認證，最安全。注意別跟 SMTP（寄信）搞混。'},
+{d:'x',q:'Which protocol should be used for secure remote CLI access to a router?',z:'要安全地遠端登入路由器的命令列，應該使用哪個協定？',o:['Telnet','SSH','HTTP','TFTP'],a:1,x:'SSH（TCP 22）會加密整個連線；Telnet（TCP 23）是明文傳送，密碼會被看光，考試幾乎都選 SSH。'},
+{d:'x',q:'A standard IPv4 ACL filters traffic based on which field?',z:'標準 IPv4 ACL 根據哪個欄位過濾流量？',o:['Source IP address','Destination IP address','Port number','Protocol type'],oz:['來源 IP 位址','目的 IP 位址','連接埠號碼','協定種類'],a:0,x:'標準 ACL（編號 1–99）只看來源 IP。延伸 ACL（100–199）可以看來源、目的、協定和埠號。'},
+{d:'x',q:'Where should a standard ACL be placed?',z:'標準 ACL 應該放在哪裡？',o:['As close to the destination as possible','As close to the source as possible','Only on the internet router','On every switch'],oz:['越靠近目的地越好','越靠近來源越好','只放在連網際網路的路由器','每台交換器上'],a:0,x:'標準 ACL 只看來源，放太靠近來源會把該來源去其他地方的流量也擋掉，所以放「靠近目的地」。延伸 ACL 較精準，放「靠近來源」，提早丟棄不要的流量。'},
+{d:'x',q:'Which wireless security protocol is the most secure?',z:'哪個無線安全協定「最安全」？',o:['WEP','WPA','WPA2','WPA3'],a:3,x:'由弱到強：WEP（已被破解）< WPA < WPA2（AES）< WPA3（SAE，最新最安全）。'},
+{d:'x',q:'What is the default violation mode for port security?',z:'連接埠安全（port security）的預設違規模式是哪一種？',o:['Protect','Restrict','Shutdown','Disable'],oz:['保護（默默丟棄）','限制（丟棄並記錄）','關閉','停用'],a:2,x:'預設是 shutdown：違規時連接埠進入 err-disabled 狀態，要管理員手動 shutdown → no shutdown 才會恢復。protect 只丟棄；restrict 丟棄並記錄日誌。'},
+{d:'x',q:'What does AAA stand for?',z:'AAA 代表什麼？',o:['Authentication, Authorization, Accounting','Access, Authority, Audit','Address, Allocation, Assignment','Attack, Alert, Action'],oz:['認證、授權、計帳','存取、權限、稽核','位址、配置、指派','攻擊、警報、行動'],a:0,x:'認證（你是誰）→ 授權（你能做什麼）→ 計帳（你做了什麼，記錄下來）。常搭配 RADIUS 或 TACACS+ 伺服器。'},
+{d:'x',q:'Which command encrypts plaintext passwords in the running configuration?',z:'哪個指令會把設定檔中的明文密碼加密？',o:['service password-encryption','enable secret','crypto key generate rsa','password encrypt all'],a:0,x:'service password-encryption 用較弱的 type 7 加密，把設定檔裡的明文密碼藏起來。enable secret 是設定特權模式密碼並用雜湊保存，比 enable password 安全。crypto key generate rsa 是 SSH 用的。'},
+{d:'x',q:'An attacker sends a fake email to trick users into entering their passwords. Which type of attack is this?',z:'攻擊者寄假郵件騙使用者輸入密碼。這是哪一種攻擊？',o:['Phishing','Denial of Service','Brute force','MAC flooding'],oz:['網路釣魚','阻斷服務','暴力破解','MAC 洪泛'],a:0,x:'網路釣魚（phishing）是社交工程攻擊：騙「人」而不是駭「機器」。防禦方法是使用者教育訓練。'},
+{d:'x',q:'Which two items are required to configure SSH on a Cisco router? (Choose two.)',z:'在 Cisco 路由器上設定 SSH，需要哪兩個項目？（選兩個）',o:['A hostname and a domain name','An RSA key pair','A DHCP pool','A trunk port'],oz:['主機名稱與網域名稱','RSA 金鑰','DHCP 位址池','主幹埠'],a:[0,1],x:'SSH 設定步驟：hostname R1 → ip domain-name lab.local → crypto key generate rsa → 建立本機使用者 → line vty 設 transport input ssh 和 login local。主機名稱加網域名稱用來產生 RSA 金鑰。'},
+{d:'a',q:'In SDN, which plane decides where traffic should be sent?',z:'在 SDN（軟體定義網路）中，哪個平面負責決定流量要送去哪裡？',o:['Data plane','Control plane','Management plane','Power plane'],oz:['資料平面','控制平面','管理平面','電源平面'],a:1,x:'控制平面（control plane）負責「想」：跑路由協定、建路由表。資料平面（data plane）負責「做」：實際轉送封包。管理平面是你用 SSH、SNMP 管理設備。SDN 把控制平面集中到控制器。'},
+{d:'a',q:'Which data format uses key-value pairs inside curly braces { }?',z:'哪種資料格式用大括號 { } 包住「鍵值對」？',o:['XML','JSON','YAML','CSV'],a:1,x:'JSON 範例：{"hostname": "R1", "vlan": 10}。XML 用 <標籤>；YAML 用縮排和冒號（Ansible 用它）。'},
+{d:'a',q:'Which HTTP method does a REST API use to retrieve data?',z:'REST API 用哪個 HTTP 方法來「取得」資料？',o:['GET','POST','PUT','DELETE'],oz:['取得','新增','更新（取代）','刪除'],a:0,x:'CRUD 對應：Create = POST、Read = GET、Update = PUT/PATCH、Delete = DELETE。'},
+{d:'a',q:'Which automation tool is agentless and uses YAML playbooks?',z:'哪個自動化工具「不需要代理程式」並使用 YAML 劇本？',o:['Puppet','Chef','Ansible','SNMP'],a:2,x:'Ansible：agentless（透過 SSH 推送）、playbook 用 YAML。Puppet 和 Chef 通常需要在設備上安裝 agent。'},
+{d:'a',q:'Which type of API connects an SDN controller to the applications above it?',z:'哪種 API 連接 SDN 控制器與「上方」的應用程式？',o:['Northbound API','Southbound API','Eastbound API'],oz:['北向 API','南向 API','東向 API'],a:0,x:'把控制器想像在中間：往上（北）接應用程式，常用 REST API；往下（南）接網路設備，例如 NETCONF、OpenFlow。'},
+{d:'a',q:'Which HTTP status code means the request succeeded?',z:'哪個 HTTP 狀態碼代表請求成功？',o:['200','301','404','500'],oz:['成功 OK','永久轉址','找不到','伺服器錯誤'],a:0,x:'2xx 成功、3xx 轉址、4xx 用戶端錯誤（404 找不到、401 未認證、403 禁止）、5xx 伺服器錯誤。'},
+{d:'a',q:'What is a benefit of controller-based networking compared with traditional networking?',z:'跟傳統網路相比，以控制器為基礎的網路有什麼好處？',o:['Centralized management of many devices','No IP addresses are needed','Each device must be configured one by one','Switches are no longer needed'],oz:['集中管理大量設備','不需要 IP 位址','每台設備要一台一台設定','不再需要交換器'],a:0,x:'控制器集中管理，可以一次對大量設備下設定、減少人為錯誤、方便自動化。「一台一台設定」正是傳統網路的缺點。'},
+];
+Q.forEach((q,i)=>q.id=i);
+
+const LES=[
+['網路是什麼？','<p>網路就是讓設備互相傳資料的系統。你的手機、電腦叫做 <b class="t">host</b>（主機），中間負責搬資料的是 <b class="t">switch</b>（交換器）和 <b class="t">router</b>（路由器）。</p><p>比喻：同一棟大樓裡送信靠<b>交換器</b>（區域網路 <b class="t">LAN</b>）；送到別的城市靠<b>路由器</b>（廣域網路 <b class="t">WAN</b>）。</p><p>資料會被切成小塊傳送，在不同層有不同名字：第 4 層叫 <b class="t">segment</b>、第 3 層叫 <b class="t">packet</b>、第 2 層叫 <b class="t">frame</b>。</p>'],
+['OSI 七層模型','<p>OSI 把網路通訊分成 7 層，考試超愛考「哪個東西在哪一層」。</p><table><tr><th>層</th><th>英文</th><th>做什麼</th><th>代表</th></tr><tr><td>7</td><td class="t">Application</td><td>應用程式用的協定</td><td>HTTP、DNS</td></tr><tr><td>6</td><td class="t">Presentation</td><td>格式、加密</td><td>JPEG、TLS</td></tr><tr><td>5</td><td class="t">Session</td><td>管理對話</td><td></td></tr><tr><td>4</td><td class="t">Transport</td><td>埠號、可靠傳送</td><td>TCP、UDP</td></tr><tr><td>3</td><td class="t">Network</td><td>IP 位址、路由</td><td>路由器</td></tr><tr><td>2</td><td class="t">Data Link</td><td>MAC 位址</td><td>交換器</td></tr><tr><td>1</td><td class="t">Physical</td><td>電訊號、線材</td><td>網路線、集線器</td></tr></table><p>英文口訣（從第 1 層往上）：<b class="t">Please Do Not Throw Sausage Pizza Away</b>。TCP/IP 模型則把 5、6、7 合併成 Application 層。</p>'],
+['網路設備介紹','<p><b class="t">Hub</b> 集線器：L1，收到什麼就往所有埠送，已淘汰。<br><b class="t">Switch</b> 交換器：L2，看 MAC 位址轉送。<br><b class="t">Router</b> 路由器：L3，看 IP 位址，連接不同網路。<br><b class="t">Access point</b> 無線基地台：讓無線設備接上網路。<br><b class="t">Firewall</b> 防火牆：依規則允許或阻擋流量。<br><b class="t">Wireless LAN Controller</b>：集中管理很多 AP。</p>'],
+['IP 位址與子網路遮罩','<p>IPv4 位址有 <b>32 位元</b>，寫成 4 組 0～255 的數字，例如 192.168.1.10。</p><p><b class="t">subnet mask</b>（子網路遮罩）說明哪部分是「網路」、哪部分是「主機」。255.255.255.0 = <b class="t">/24</b>，表示前 24 位元是網路部分。</p><p>每個子網路有兩個特別的位址不能給主機用：第一個是<b>網路位址</b>，最後一個是<b>廣播位址</b>（<b class="t">broadcast</b>）。</p><p>私有位址（<b class="t">private</b>）：10.x.x.x、172.16～31.x.x、192.168.x.x，不能直接上網，要靠 NAT。</p>'],
+['子網路切割（最重要的計算）','<p>用「區塊大小」法，不用算二進位：</p><p>1. 找出遮罩「有趣的那一組」（不是 255 也不是 0 的那組）。<br>2. 區塊大小 = 256 − 那組的值。<br>3. 子網路就從 0 開始，每次加區塊大小。</p><p>範例：192.168.1.70/26 → 遮罩 255.255.255.<b>192</b> → 區塊 = 256 − 192 = <b>64</b> → 子網路有 0、64、128、192。70 落在 64～127 → 網路位址 .64、廣播 .127、可用 .65～.126，共 62 台。</p><table><tr><th>前綴</th><th>最後一組遮罩</th><th>區塊</th><th>可用主機</th></tr><tr><td>/24</td><td>0</td><td>256</td><td>254</td></tr><tr><td>/25</td><td>128</td><td>128</td><td>126</td></tr><tr><td>/26</td><td>192</td><td>64</td><td>62</td></tr><tr><td>/27</td><td>224</td><td>32</td><td>30</td></tr><tr><td>/28</td><td>240</td><td>16</td><td>14</td></tr><tr><td>/29</td><td>248</td><td>8</td><td>6</td></tr><tr><td>/30</td><td>252</td><td>4</td><td>2</td></tr></table><p>到「子網路計算」分頁每天練 5 題，練到不用想就算得出來。</p>'],
+['TCP、UDP 與連接埠','<p><b class="t">TCP</b>：先三向交握（<b class="t">SYN</b> → <b class="t">SYN-ACK</b> → <b class="t">ACK</b>），確認收到、遺失重傳、依序排列。像掛號信。</p><p><b class="t">UDP</b>：不建立連線、不確認。像明信片，快但不保證。語音、影音、DNS 常用。</p><p>必背埠號：SSH 22、Telnet 23、DNS 53、DHCP 67/68、HTTP 80、HTTPS 443、SNMP 161、NTP 123。</p>'],
+['交換器怎麼運作','<p>每張網卡有一個 48 位元的 <b class="t">MAC address</b>，例如 00:1A:2B:3C:4D:5E。</p><p>交換器做三件事：<br><b>學習</b>：記住「這個來源 MAC 在哪個埠」。<br><b>轉送</b>（<b class="t">forward</b>）：知道目的地在哪就只送那個埠。<br><b>氾濫</b>（<b class="t">flood</b>）：不知道就往所有埠送（除了進來的埠）。</p><p>看 MAC 表：<code>show mac address-table</code></p>'],
+['VLAN 與 Trunk','<p><b class="t">VLAN</b> 把一台交換器切成多個獨立網路，例如業務部 VLAN 10、工程部 VLAN 20，彼此廣播不會互相干擾。</p><p><b class="t">access port</b>：只屬於一個 VLAN，接電腦。<br><b class="t">trunk</b>：交換器之間的線，可以傳多個 VLAN，用 <b class="t">802.1Q</b> 加標籤（<b class="t">tag</b>）。</p><pre>interface g0/1\n switchport mode access\n switchport access vlan 10\n\ninterface g0/24\n switchport mode trunk</pre><p>不同 VLAN 要互通，需要路由器或三層交換器（inter-VLAN routing）。</p>'],
+['STP 與 EtherChannel','<p>為了備援會接多條線，但這會產生<b>迴圈</b>（<b class="t">loop</b>），造成廣播風暴。<b class="t">STP</b> 會選出一台 <b class="t">root bridge</b>（bridge ID 最小的），再把多餘的埠設成 blocking。</p><p>埠的角色：Root port（往根橋最近的埠）、Designated port（負責該網段的埠）、Blocked（被擋住）。</p><p><b class="t">EtherChannel</b> 把多條實體線綁成一條邏輯線，頻寬加倍且 STP 不會擋。協商協定：<b class="t">LACP</b>（開放標準）、PAgP（Cisco）。</p>'],
+['路由：路由器如何選路','<p>路由器查 <b class="t">routing table</b>（路由表）決定封包往哪送。選擇順序：</p><p>1. <b class="t">longest prefix match</b>：前綴最長（最精確）的優先。<br>2. 前綴一樣長，比 <b class="t">administrative distance</b>（越小越可信）：直連 0、靜態 1、EIGRP 90、OSPF 110、RIP 120。<br>3. 同一個協定，比 <b class="t">metric</b>（度量值）。</p><pre>ip route 192.168.2.0 255.255.255.0 10.0.0.2\nip route 0.0.0.0 0.0.0.0 10.0.0.2   ← 預設路由</pre>'],
+['OSPF 基礎','<p><b class="t">OSPF</b> 是最常用的內部動態路由協定，屬於鏈路狀態（link-state）。度量值是 <b class="t">cost</b>，AD 是 <b>110</b>。</p><p>路由器先用 Hello 封包找<b class="t">neighbor</b>（鄰居），條件：同 area、同 hello/dead 計時器、同子網路、同認證、同 MTU。</p><p>在乙太網路上會選出 DR（指定路由器）和 BDR（備用）。單一區域時用 area 0。</p><pre>router ospf 1\n network 10.0.0.0 0.0.0.255 area 0</pre>'],
+['IP 服務：DHCP、DNS、NAT、NTP','<p><b class="t">DHCP</b>：自動發 IP，步驟 DORA。跨網段要用 <code>ip helper-address</code>。<br><b class="t">DNS</b>：名稱 → IP。<br><b class="t">NAT</b>：私有 IP ↔ 公有 IP；<b class="t">PAT</b> 讓很多人共用一個公有 IP。<br><b class="t">NTP</b>：同步時間。<br><b class="t">Syslog</b>：設備日誌，等級 0（最嚴重）～ 7。<br><b class="t">SNMP</b>：監控設備。<br><b class="t">QoS</b>：讓語音等重要流量先走。</p>'],
+['安全基礎','<p>遠端管理用 <b class="t">SSH</b>，不要用 Telnet。特權密碼用 <code>enable secret</code>。</p><p><b class="t">ACL</b>：標準（1–99，只看來源，放靠近目的地）、延伸（100–199，放靠近來源）。每個 ACL 最後都有隱藏的 <b>deny any</b>。</p><p><b class="t">port security</b>：限制一個埠能用的 MAC 數量，違規預設 shutdown。</p><p>無線安全：<b class="t">WPA3</b> 最安全。AAA = 認證、授權、計帳。</p><p>名詞：<b class="t">threat</b>（威脅）、<b class="t">vulnerability</b>（漏洞）、<b class="t">exploit</b>（利用漏洞的手法）。</p>'],
+['IPv6 入門','<p>IPv6 有 <b>128 位元</b>，用 16 進位寫成 8 組，例如 2001:0db8:0000:0000:0000:0000:0000:0001。</p><p>縮寫規則：每組開頭的 0 可省略；連續的全 0 組可以用 <b>::</b> 代替，但<b>只能用一次</b> → 2001:db8::1。</p><p>常見種類：<b class="t">Global unicast</b> 2000::/3（像公有 IP）、<b class="t">link-local</b> FE80::/10、<b class="t">unique local</b> FC00::/7（像私有 IP）、<b class="t">multicast</b> FF00::/8。IPv6 沒有廣播。</p>'],
+['自動化與 SDN','<p>傳統網路要一台一台設定；<b class="t">controller</b>（控制器）可以集中管理。</p><p><b class="t">control plane</b> 負責決策；<b class="t">data plane</b> 負責轉送。<b class="t">northbound</b> API 往上接應用程式，<b class="t">southbound</b> API 往下接設備。</p><p><b class="t">REST API</b> 用 HTTP 方法：GET 讀取、POST 新增、PUT 更新、DELETE 刪除。資料格式常用 <b class="t">JSON</b>：</p><pre>{"hostname": "R1", "interfaces": ["g0/0", "g0/1"]}</pre><p>自動化工具：<b class="t">Ansible</b>（無代理、YAML playbook）、Puppet、Chef。</p>'],
+['怎麼讀懂英文考題','<p>CCNA 只有英文考試，但題目句型很固定，熟了就看得懂：</p><table><tr><th>句型</th><th>意思</th></tr><tr><td class="t">Which statement is true?</td><td>哪個敘述正確？</td></tr><tr><td class="t">Which two ... ? (Choose two.)</td><td>哪兩個…？（選兩個，要全對才給分）</td></tr><tr><td class="t">Refer to the exhibit.</td><td>請看附圖（通常是指令輸出或拓樸）</td></tr><tr><td class="t">What is the purpose of ...?</td><td>…的目的是什麼？</td></tr><tr><td class="t">Which command ...?</td><td>哪個指令…？</td></tr><tr><td class="t">An engineer must ensure that ...</td><td>工程師必須確保…（後面是需求）</td></tr><tr><td class="t">Which configuration meets the requirement?</td><td>哪個設定符合需求？</td></tr><tr><td class="t">Drag and drop ...</td><td>拖曳配對題</td></tr></table><p>讀題技巧：先看最後一句「問什麼」，再回頭看情境；把看不懂的單字點一下聽發音、看意思，加入你的單字複習。</p>'],
+];
+
+/* ================= STATE ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=null;try{S=JSON.parse(localStorage.getItem('ccna-daily-v1')||'null')}catch(e){}
+const FRESH=()=>({ans:{},wrong:{},known:{},days:{},les:{},rate:'0.8',sn:[0,0],hist:[]});
+S=Object.assign(FRESH(),S||{});
+const save=()=>{try{localStorage.setItem('ccna-daily-v1',JSON.stringify(S))}catch(e){}};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const TODAY=ymd(new Date());
+const day=()=>S.days[TODAY]||(S.days[TODAY]={q:0,c:0,w:0,s:0,l:0});
+const GOAL={q:8,w:8,s:5,l:1};
+function rng(seed){let h=0;for(const c of seed)h=Math.imul(31,h)+c.charCodeAt(0)|0;return()=>{h|=0;h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const shuffle=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ================= SPEECH ================= */
+let voices=[];const hasTTS='speechSynthesis' in window;
+const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};
+if(hasTTS){loadV();try{speechSynthesis.onvoiceschanged=loadV}catch(e){}}
+function say(text,lang){
+  if(!hasTTS){toast('這個瀏覽器不支援朗讀，建議用 Chrome 或 Safari');return}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang||'en-US';
+    u.rate=u.lang.startsWith('zh')?1:+S.rate;
+    const v=voices.find(v=>v.lang===u.lang&&/Google|Samantha|Microsoft/i.test(v.name))||voices.find(v=>v.lang===u.lang)||voices.find(v=>v.lang.replace('_','-').startsWith(u.lang.slice(0,2)));
+    if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){toast('朗讀失敗')}
+}
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const sayBtn=(t,label,lang)=>`<button class="say" data-say="${esc(t)}" data-lang="${lang||'en-US'}">${SPK}${label||'聽'}</button>`;
+const vSay=v=>v[5]||v[0];
+
+/* highlight vocab in English text */
+const keys=Object.keys(VW).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+const RE=new RegExp('\\b('+keys.join('|')+')(es|s)?\\b','gi');
+const hl=t=>esc(t).replace(RE,(m,w)=>{const i=VW[w.toLowerCase()];return i==null?m:`<span class="w" data-w="${i}" tabindex="0" role="button">${m}</span>`});
+
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+function pop(i){const v=V[i];const p=$('#pop');
+  p.innerHTML=`<div class="row" style="justify-content:space-between"><span class="wd en">${esc(v[0])}</span><button class="btn sm" data-close>關閉</button></div>
+  <div style="font-weight:700;font-size:18px;margin:4px 0 6px">${esc(v[1])}</div>
+  <div class="en">${esc(v[2])}</div><div style="color:var(--mut)">${esc(v[3])}</div>
+  <div class="row" style="margin-top:10px">${sayBtn(vSay(v),'單字')}${sayBtn(v[2],'例句')}<button class="btn sm" data-know="${i}">${S.known[i]?'已記住 ✓':'加入已記住'}</button></div>`;
+  p.classList.add('on');say(vSay(v))}
+function confirmBox(msg,ok){$('#mbox').innerHTML=`<p style="margin-top:0">${esc(msg)}</p><div class="row"><button class="btn pri" id="mok">確定</button><button class="btn" id="mno">取消</button></div>`;$('#modal').classList.add('on');
+  $('#mok').onclick=()=>{$('#modal').classList.remove('on');ok()};$('#mno').onclick=()=>$('#modal').classList.remove('on')}
+
+/* ================= DAILY PLAN ================= */
+function dailyQ(){const r=rng('q'+TODAY);const wrong=shuffle(Object.keys(S.wrong).map(Number),r).slice(0,3);
+  const unseen=shuffle(Q.filter(q=>!S.ans[q.id]&&!wrong.includes(q.id)).map(q=>q.id),r);
+  const seen=shuffle(Q.filter(q=>S.ans[q.id]&&!wrong.includes(q.id)).map(q=>q.id),r);
+  return wrong.concat(unseen,seen).slice(0,GOAL.q)}
+function dailyW(){const r=rng('w'+TODAY);const un=V.map((v,i)=>i).filter(i=>!S.known[i]);
+  const pool=un.length>=GOAL.w?un:V.map((v,i)=>i);
+  /* 先學考題英文，再依序 */
+  const e=pool.filter(i=>V[i][4]==='e'),o=pool.filter(i=>V[i][4]!=='e');
+  return shuffle(e.slice(0,12),r).concat(shuffle(o,r)).slice(0,GOAL.w)}
+const nextLesson=()=>{const i=LES.findIndex((l,i)=>!S.les[i]);return i<0?0:i};
+
+function streak(){let n=0;const d=new Date();const act=k=>{const x=S.days[k];return x&&(x.q+x.w+x.s+x.l)>0};
+  if(!act(ymd(d)))d.setDate(d.getDate()-1);
+  while(act(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
+
+/* ================= VIEWS ================= */
+function vToday(){const d=day();const li=nextLesson();
+  const t=(n,goal,title,desc,btn,go)=>{const done=n>=goal;return `<div class="task${done?' done':''}"><div class="big num${done?' done':''}">${Math.min(n,goal)}<small>/${goal}</small></div>
+  <div><b>${title}</b><p>${desc}</p><div class="bar"><span style="width:${Math.min(100,n/goal*100)}%"></span></div></div>
+  <div class="act"><button class="btn${done?'':' pri'}" data-go="${go}">${done?'再練一次':btn}</button></div></div>`};
+  const all=d.q>=GOAL.q&&d.w>=GOAL.w&&d.s>=GOAL.s&&d.l>=GOAL.l;
+  $('#v-today').innerHTML=`<div class="hero"><div><h2>${all?'今天的任務全部完成了，很棒！':'今天照這張表做完就好'}</h2>
+  <p class="sub">${TODAY}・每天大約 30～40 分鐘。順序建議：先背單字 → 再做題目 → 最後算子網路。</p></div>
+  <div class="streak"><div class="n">${streak()}</div><div>連續學習天數</div></div></div>
+  <div class="tbl" style="margin-top:22px">
+  ${t(d.w,GOAL.w,'英文單字','今天的 8 個考試常用字，聽發音、看例句，記住就按「我記住了」。','開始背單字','words-today')}
+  ${t(d.q,GOAL.q,'CCNA 題目','英文題目 + 中文翻譯 + 詳解。答錯的題目之後會自動再出現。','開始做題','quiz-today')}
+  ${t(d.s,GOAL.s,'子網路計算','CCNA 最重要的計算題，每天答對 5 題，速度會越來越快。','開始計算','subnet')}
+  ${t(d.l,GOAL.l,'讀一課','下一課：'+esc(LES[li][0]),'去上課','lesson')}
+  </div>
+  <div class="note"><b>給新手的提醒：</b>英文題目裡有紅色虛線的字，點一下就會念給你聽、顯示中文。看不懂整題時，按「顯示中文」，但試著先自己猜猜看，英文會進步得比較快。</div>`}
+
+/* ---- quiz ---- */
+let QS=null; /* {ids,i,pick:[],done,score,mode} */
+function startQuiz(ids,mode){QS={ids,i:0,pick:[],done:false,score:0,mode,showZh:false};location.hash='quiz';renderQuiz()}
+function vQuiz(){if(QS)return renderQuiz();
+  const wn=Object.keys(S.wrong).length;
+  $('#v-quiz').innerHTML=`<h2>題庫練習</h2><p class="sub">共 ${Q.length} 題，依 CCNA 六大範圍分類。每輪隨機 10 題。</p>
+  <div class="tbl" style="margin-top:16px">
+  ${Object.entries(DOM).map(([k,n])=>{const qs=Q.filter(q=>q.d===k);const a=qs.filter(q=>S.ans[q.id]);const c=a.reduce((s,q)=>s+S.ans[q.id][0],0),t=a.reduce((s,q)=>s+S.ans[q.id][0]+S.ans[q.id][1],0);
+   return `<div class="task"><div class="big num" style="font-size:36px">${qs.length}<small>題</small></div><div><b>${n}</b><p>做過 ${a.length} 題・正確率 ${t?Math.round(c/t*100)+'%':'—'}</p></div><div class="act"><button class="btn" data-dom="${k}">練習這個範圍</button></div></div>`}).join('')}
+  </div>
+  <div class="row" style="margin-top:18px"><button class="btn pri" data-go="quiz-mix">全部範圍隨機 10 題</button><button class="btn" data-go="quiz-wrong" ${wn?'':'disabled'}>錯題本（${wn} 題）</button><button class="btn" data-go="quiz-today">今日題目</button></div>`}
+function renderQuiz(){const el=$('#v-quiz');if(!QS)return vQuiz();
+  if(QS.i>=QS.ids.length){const n=QS.ids.length;if(!QS.logged){QS.logged=1;S.hist.push({t:Date.now(),k:'q',s:Math.round(QS.score/n*100),n,c:QS.score});save()}el.innerHTML=`<h2>這輪完成！</h2><div class="kpis"><div><div class="n num">${QS.score}/${n}</div><span>答對題數</span></div><div><div class="n num">${Math.round(QS.score/n*100)}%</div><span>正確率</span></div></div>
+   <p>${QS.score/n>=.8?'表現很好！CCNA 及格大約要 80% 以上的正確率，繼續保持。':'沒關係，答錯的題目已經放進錯題本，明天會再出現。把詳解看懂比答對更重要。'}</p>
+   <div class="row"><button class="btn pri" data-go="quiz-back">回題庫</button><button class="btn" data-go="today">回今日任務</button></div>`;QS=null;return}
+  const q=Q[QS.ids[QS.i]];const multi=Array.isArray(q.a);const ans=multi?q.a:[q.a];const L='ABCDE';
+  const full=q.q+(multi?'':'')+' '+q.o.map((o,i)=>L[i]+'. '+o).join('. ');
+  el.innerHTML=`<div class="row" style="justify-content:space-between"><span class="progress">第 ${QS.i+1} / ${QS.ids.length} 題${QS.mode?'・'+QS.mode:''}</span><button class="btn sm" data-go="quiz-quit">結束這輪</button></div>
+  <div class="qcard" style="margin-top:10px"><span class="chip">${DOM[q.d]}</span>${multi?' <span class="chip" style="border-color:var(--red);color:var(--red)">複選：選 '+ans.length+' 個</span>':''}
+  <p class="qen en">${hl(q.q)}</p>
+  <div class="row">${sayBtn(q.q,'朗讀題目')}${sayBtn(full,'題目＋選項')}<button class="say" data-go="zh">${QS.showZh?'隱藏中文':'顯示中文'}</button></div>
+  ${QS.showZh?`<p class="qzh">${esc(q.z)}</p>`:''}
+  ${q.ex?`<pre>${esc(q.ex)}</pre>`:''}
+  <div class="opts">${q.o.map((o,i)=>{let c='';if(QS.done){if(ans.includes(i))c=' right';else if(QS.pick.includes(i))c=' bad'}else if(QS.pick.includes(i))c=' sel';
+   const oz=q.oz&&q.oz[i];return `<button class="opt${c}" data-opt="${i}" ${QS.done?'aria-disabled="true"':''}><span class="k">${L[i]}</span><span><span class="en">${esc(o)}</span>${QS.showZh&&oz?`<span class="oz">${esc(oz)}</span>`:''}</span></button>`}).join('')}</div>
+  ${QS.done?`<div class="exp">${QS.ok?'<b class="r">答對了！</b>':'<b class="x">答錯了。</b>正確答案是 '+ans.map(i=>L[i]).join('、')+'。'}<p style="margin:6px 0 0">${esc(q.x)}</p></div>
+   <div class="row"><button class="btn pri" data-go="next">${QS.i+1<QS.ids.length?'下一題':'看結果'}</button>${!QS.showZh?'<button class="btn" data-go="zh">對照中文題目</button>':''}</div>`
+   :multi?`<button class="btn pri" data-go="submit" ${QS.pick.length===ans.length?'':'disabled'}>送出答案</button>`:''}
+  </div>`}
+function answer(){const q=Q[QS.ids[QS.i]];const ans=Array.isArray(q.a)?q.a:[q.a];
+  const ok=QS.pick.length===ans.length&&ans.every(a=>QS.pick.includes(a));
+  QS.done=true;QS.ok=ok;if(ok)QS.score++;
+  const r=S.ans[q.id]||[0,0];r[ok?0:1]++;S.ans[q.id]=r;
+  if(ok)delete S.wrong[q.id];else S.wrong[q.id]=1;
+  const d=day();d.q++;if(ok)d.c++;save();renderQuiz()}
+
+/* ---- words ---- */
+let WF='today',WQ=null,REVEAL={};
+function vWords(){const el=$('#v-words');
+  if(WQ)return renderWQ();
+  let list;if(WF==='today')list=dailyW();else if(WF==='unknown')list=V.map((v,i)=>i).filter(i=>!S.known[i]);else if(WF==='known')list=V.map((v,i)=>i).filter(i=>S.known[i]);else list=V.map((v,i)=>i).filter(i=>WF==='all'||V[i][4]===WF);
+  const kn=Object.keys(S.known).length;
+  const f=[['today','今日 8 字'],['all','全部'],...Object.entries(WCAT),['unknown','還沒記住'],['known','已記住']];
+  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:end"><div><h2>英文單字</h2><p class="sub">${V.length} 個 CCNA 考試常見英文，已記住 ${kn} 個。點單字聽發音，點模糊的中文看意思。</p></div>
+  <button class="btn pri" data-go="wq">聽音選意思小測驗</button></div>
+  <div class="bar ok" style="margin:12px 0 16px"><span style="width:${kn/V.length*100}%"></span></div>
+  <div class="filters">${f.map(([k,n])=>`<button class="btn sm${WF===k?' on':''}" data-wf="${k}">${n}</button>`).join('')}</div>
+  ${list.length?`<div class="grid">${list.map(i=>{const v=V[i];const show=REVEAL[i]||S.known[i];return `<div class="wc${S.known[i]?' known':''}">
+   <div class="row" style="justify-content:space-between"><button class="wd en" data-sayw="${i}">${esc(v[0])}</button><span class="chip">${WCAT[v[4]]}</span></div>
+   <div class="zh${show?'':' hide'}" data-rev="${i}" title="點一下看中文">${esc(v[1])}</div>
+   <div class="s"><span class="en">${esc(v[2])}</span><br>${show?esc(v[3]):''}</div>
+   <div class="row" style="margin-top:auto">${sayBtn(vSay(v),'單字')}${sayBtn(v[2],'例句')}<button class="say" data-know="${i}">${S.known[i]?'已記住 ✓':'我記住了'}</button></div></div>`}).join('')}</div>`:'<p>這裡目前沒有單字。</p>'}`}
+function startWQ(){const pool=shuffle(dailyW().concat(shuffle(V.map((v,i)=>i)).slice(0,10))).filter((x,i,a)=>a.indexOf(x)===i).slice(0,10);
+  WQ={ids:pool,i:0,done:false,score:0,opts:null};renderWQ()}
+function renderWQ(){const el=$('#v-words');
+  if(WQ.i>=WQ.ids.length){el.innerHTML=`<h2>小測驗完成：${WQ.score} / ${WQ.ids.length}</h2><p>答對的單字已自動標記為「記住了」。</p><div class="row"><button class="btn pri" data-go="wq">再測一次</button><button class="btn" data-go="wq-end">回單字表</button></div>`;WQ=null;return}
+  const k=WQ.ids[WQ.i];if(!WQ.opts){WQ.opts=shuffle([k,...shuffle(V.map((v,i)=>i).filter(i=>i!==k&&V[i][1]!==V[k][1])).slice(0,3)])}
+  const v=V[k];
+  el.innerHTML=`<div class="row" style="justify-content:space-between"><span class="progress">聽音選意思 ${WQ.i+1} / ${WQ.ids.length}</span><button class="btn sm" data-go="wq-end">結束</button></div>
+  <div class="qcard" style="margin-top:10px"><p>聽發音，選出正確的中文意思：</p>
+  <div class="row"><button class="btn pri" data-sayw="${k}">${SPK} 再聽一次</button>${WQ.done?`<span class="en" style="font:800 28px Archivo">${esc(v[0])}</span>`:''}</div>
+  <div class="opts">${WQ.opts.map(o=>{let c='';if(WQ.done){if(o===k)c=' right';else if(o===WQ.pick)c=' bad'}return `<button class="opt${c}" data-wo="${o}"><span class="k">·</span><span>${esc(V[o][1])}</span></button>`}).join('')}</div>
+  ${WQ.done?`<div class="exp">${WQ.pick===k?'<b class="r">答對了！</b>':'<b class="x">答錯了。</b>'} <span class="en">${esc(v[0])}</span> = ${esc(v[1])}<br><span class="en">${esc(v[2])}</span><br>${esc(v[3])}</div><button class="btn pri" data-go="wq-next">下一個</button>`:''}</div>`;
+  if(!WQ.done)setTimeout(()=>say(vSay(v)),250)}
+
+/* ---- lessons ---- */
+function vLessons(){const n=Object.keys(S.les).length;
+  $('#v-lessons').innerHTML=`<h2>基礎課程</h2><p class="sub">從零開始的 ${LES.length} 課，已讀 ${n} 課。紅色虛線的英文都可以點來聽發音。建議照順序讀。</p>
+  <div class="les" style="margin-top:14px">${LES.map((l,i)=>`<details ${i===nextLesson()&&n<LES.length?'open':''}><summary><span class="n num">${i+1}</span><b>${esc(l[0])}</b>${S.les[i]?'<span class="ok">已讀 ✓</span>':'<span></span>'}</summary>
+   <div class="body">${l[1]}<button class="btn${S.les[i]?'':' pri'}" data-les="${i}">${S.les[i]?'已讀過（再按一次取消）':'讀完了，標記已讀'}</button></div></details>`).join('')}</div>
+  <h3>推薦的免費資源</h3><p>想看影片學：<a href="https://www.youtube.com/@JeremysITLab" target="_blank" rel="noopener">Jeremy's IT Lab</a>（YouTube 免費完整 CCNA 課程，英文但有字幕，可開自動翻譯）。<br>想動手做實驗：<a href="https://www.netacad.com/cisco-packet-tracer" target="_blank" rel="noopener">Cisco Packet Tracer</a>（官方免費模擬器，註冊 NetAcad 即可下載）。</p>`}
+
+/* ---- subnet ---- */
+let SN=null;
+function newSN(){const p=24+Math.floor(Math.random()*7);const ip=[[10,172,192][Math.floor(Math.random()*3)],0,0,Math.floor(Math.random()*256)];
+  if(ip[0]===10){ip[1]=Math.floor(Math.random()*256);ip[2]=Math.floor(Math.random()*256)}else if(ip[0]===172){ip[1]=16+Math.floor(Math.random()*16);ip[2]=Math.floor(Math.random()*256)}else{ip[1]=168;ip[2]=Math.floor(Math.random()*256)}
+  const blk=2**(32-p);const net=Math.floor(ip[3]/blk)*blk;const kind=['net','bc','hosts','first','last','mask'][Math.floor(Math.random()*6)];
+  SN={ip,p,blk,net,kind,done:false}}
+function vSubnet(){if(!SN)newSN();const s=SN;const pre=s.ip.slice(0,3).join('.')+'.';const maskLast=256-s.blk;
+  const Qs={net:['網路位址（network address）是？','What is the network address?',pre+s.net],bc:['廣播位址（broadcast address）是？','What is the broadcast address?',pre+(s.net+s.blk-1)],hosts:['有幾個可用主機位址（usable hosts）？','How many usable host addresses?',String(s.blk-2)],first:['第一個可用主機位址（first usable）是？','What is the first usable host address?',pre+(s.net+1)],last:['最後一個可用主機位址（last usable）是？','What is the last usable host address?',pre+(s.net+s.blk-2)],mask:['子網路遮罩（subnet mask）是？','What is the subnet mask?','255.255.255.'+maskLast]};
+  const [zh,en,ans]=Qs[s.kind];s.ans=ans;const d=day();
+  $('#v-subnet').innerHTML=`<div class="sn"><h2>子網路計算</h2><p class="sub">今天答對 ${d.s} / ${GOAL.s}・累計 ${S.sn[0]} 對 ${S.sn[1]} 錯。用「區塊大小」法：256 − 遮罩最後一組。</p>
+  <div class="ip num">${s.ip.join('.')}/${s.p}</div>
+  <p class="en" style="font-weight:600;margin:0">${esc(en)} ${sayBtn(en,'聽')}</p><p style="margin:4px 0 12px">${zh}</p>
+  <form id="snf" class="row"><input id="sni" inputmode="decimal" autocomplete="off" placeholder="${s.kind==='hosts'?'例如 62':'例如 '+pre+'64'}" ${s.done?'disabled':''} aria-label="你的答案"><button class="btn pri" ${s.done?'disabled':''}>檢查</button><button type="button" class="btn" data-go="sn-new">換一題</button></form>
+  ${s.done?`<div class="exp" style="margin-top:14px">${s.ok?'<b class="r">答對了！</b>':'<b class="x">答錯了。</b>正確答案：<b>'+esc(ans)+'</b>'}
+   <p style="margin:8px 0 0">解法：/${s.p} → 遮罩最後一組 = ${maskLast} → 區塊大小 = 256 − ${maskLast} = <b>${s.blk}</b><br>
+   ${s.ip[3]} 落在 ${s.net} ～ ${s.net+s.blk-1} 這一段<br>
+   網路位址 ${pre}${s.net}・可用 ${pre}${s.net+1} ～ ${pre}${s.net+s.blk-2}・廣播 ${pre}${s.net+s.blk-1}<br>
+   可用主機數 = ${s.blk} − 2 = ${s.blk-2}</p></div><button class="btn pri" data-go="sn-new">下一題</button>`:''}
+  <h3>速查表</h3><table><tr><th>/前綴</th><th>遮罩最後一組</th><th>區塊</th><th>可用主機</th></tr>${[24,25,26,27,28,29,30].map(p=>`<tr><td>/${p}</td><td>${256-2**(32-p)===256?0:256-2**(32-p)}</td><td>${2**(32-p)}</td><td>${2**(32-p)-2}</td></tr>`).join('')}</table></div>`;
+  const f=$('#snf');f.onsubmit=e=>{e.preventDefault();const v=$('#sni').value.trim().replace(/\s/g,'');if(!v)return;
+    s.done=true;s.ok=v===s.ans;S.sn[s.ok?0:1]++;if(s.ok)day().s++;save();vSubnet()};
+  if(!s.done)setTimeout(()=>{try{$('#sni').focus({preventScroll:true})}catch(e){}},50)}
+
+/* ---- progress ---- */
+function vProgress(){const all=Object.values(S.ans);const c=all.reduce((s,a)=>s+a[0],0),t=all.reduce((s,a)=>s+a[0]+a[1],0);
+  const days=[];const d=new Date();d.setDate(d.getDate()-27);for(let i=0;i<28;i++){const k=ymd(d);const x=S.days[k];const n=x?(x.q+x.w+x.s+x.l*3):0;days.push(`<i class="${n>=20?'l3':n>=8?'l2':n>0?'l1':''}" title="${k}：${n?'有練習':'沒練習'}"></i>`);d.setDate(d.getDate()+1)}
+  const left=k=>Math.ceil((new Date(k+'T00:00:00')-new Date(TODAY+'T00:00:00'))/864e5);
+  $('#v-progress').innerHTML=`<h2>我的進度</h2>
+  <div class="kpis"><div><div class="n num">${streak()}</div><span>連續天數</span></div><div><div class="n num">${Object.keys(S.ans).length}/${Q.length}</div><span>做過的題目</span></div><div><div class="n num">${t?Math.round(c/t*100)+'%':'—'}</div><span>整體正確率</span></div><div><div class="n num">${Object.keys(S.known).length}</div><span>記住的單字</span></div><div><div class="n num">${Object.keys(S.les).length}/${LES.length}</div><span>讀完的課程</span></div></div>
+  <h3>各範圍正確率（括號為考試配分，v1.1）</h3>
+  ${Object.entries(DOM).map(([k,n])=>{const w={f:20,s:20,r:25,v:10,x:15,a:10}[k];const a=Q.filter(q=>q.d===k&&S.ans[q.id]).map(q=>S.ans[q.id]);const cc=a.reduce((s,x)=>s+x[0],0),tt=a.reduce((s,x)=>s+x[0]+x[1],0);const p=tt?Math.round(cc/tt*100):0;
+   return `<div class="drow"><span>${n}（${w}%）</span><div class="bar${p>=80?' ok':''}"><span style="width:${p}%"></span></div><span class="v">${tt?p+'%':'—'}</span></div>`}).join('')}
+  <h3>成績曲線（最近 30 次）</h3>
+  <p class="sub" style="margin:0">紅點是模擬考，空心點是一般練習；虛線是 85 分目標線。</p>
+  <div class="fig"><svg id="hsvg" role="img" aria-label="成績曲線"></svg></div>
+  ${S.hist.length?`<table class="stack"><thead><tr><th>日期</th><th>類型</th><th>題數</th><th>分數</th></tr></thead><tbody>${S.hist.slice(-10).reverse().map(h=>{const d=new Date(h.t);return `<tr><td>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</td><td>${h.k==='e'?'模擬考':'練習'}</td><td>${h.c}/${h.n}</td><td><b style="color:${h.s>=85?'var(--ok)':'var(--red)'}">${h.s} 分</b></td></tr>`}).join('')}</tbody></table>`:''}
+  <h3>最近 4 週</h3><div class="cal">${days.join('')}</div>
+  <h3>考試時間點</h3>
+  <table><tr><td>現行版本 v1.1 最後考試日</td><td class="num"><b>2027-02-02</b>（還有 ${left('2027-02-02')} 天）</td></tr><tr><td>新版 v2.0 開考</td><td class="num"><b>2027-02-03</b></td></tr></table>
+  <div class="note">從零開始一般需要 4～6 個月，所以你很可能會考到 <b>v2.0</b>。考試代號一樣是 200-301，這裡練的網路基礎（IP、子網路、交換、路由、安全）兩個版本都會考；v2.0 另外加強了自動化與 AI 相關內容，等你基礎打穩後再補。報名前請到 Cisco 官網確認最新考試範圍。</div>
+  <h3>建議的學習路線</h3>
+  <table class="stack"><thead><tr><th>階段</th><th>內容</th></tr></thead><tbody>
+  <tr><td>第 1～4 週</td><td>課程 1～6，每天背單字；子網路練到 30 秒內算完</td></tr>
+  <tr><td>第 5～8 週</td><td>課程 7～11（交換、VLAN、STP、路由、OSPF），開始用 Packet Tracer 動手做</td></tr>
+  <tr><td>第 9～12 週</td><td>課程 12～16（服務、安全、IPv6、自動化），刷題到每個範圍 80% 以上</td></tr>
+  <tr><td>之後</td><td>看完整課程影片、買模擬考題、做實驗；正確率穩定 85% 再報名</td></tr></tbody></table>
+  <div class="row" style="margin-top:20px"><button class="btn" data-go="reset">清除所有進度</button></div>`;
+  try{HRO&&HRO.disconnect();HRO=new ResizeObserver(drawHist);HRO.observe($('#hsvg'))}catch(e){drawHist()}}
+let HRO=null;
+function drawHist(){const s=$('#hsvg');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const D=S.hist.slice(-30);
+  if(!D.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">做完一輪練習或模擬考，這裡就會出現成績曲線</text>`;return}
+  const pl=34,pr=14,pt=12,pb=12;const x=i=>pl+(D.length<2?(W-pl-pr)/2:i*(W-pl-pr)/(D.length-1));const y=v=>pt+(100-v)*(H-pt-pb)/100;
+  let g=[0,50,100].map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".15"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${v}</text>`).join('');
+  g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(85)}" y2="${y(85)}" stroke="#e4002b" stroke-dasharray="5 4"/>`;
+  g+=`<polyline fill="none" stroke="currentColor" stroke-width="2" points="${D.map((h,i)=>x(i)+','+y(h.s)).join(' ')}"/>`;
+  g+=D.map((h,i)=>h.k==='e'?`<circle cx="${x(i)}" cy="${y(h.s)}" r="6" fill="#e4002b"/>`:`<circle cx="${x(i)}" cy="${y(h.s)}" r="4.5" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>`).join('');
+  s.innerHTML=g}
+
+/* ---- exam ---- */
+let EX=null,EXT=null;
+const EXOPT=[[15,18,'快速小考'],[30,36,'標準模擬'],[Q.length,Math.round(Q.length*1.2),'全部題目']];
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function vExam(){if(EX)return EX.end?exResult():renderEx();
+  const ex=S.hist.filter(h=>h.k==='e');const best=ex.length?Math.max(...ex.map(h=>h.s)):0;
+  $('#v-exam').innerHTML=`<h2>模擬考</h2><p class="sub">跟正式考試一樣：限時作答，作答中不會告訴你對錯，交卷後才打分數、看詳解。目標是 85 分以上。</p>
+  <div class="tbl" style="margin-top:16px">${EXOPT.map(([n,m,name],i)=>`<div class="task"><div class="big num">${n}<small>題</small></div><div><b>${name}</b><p>限時 ${m} 分鐘，平均每題約 1.2 分鐘</p></div><div class="act"><button class="btn pri" data-ex="${i}">開始考試</button></div></div>`).join('')}</div>
+  <p>${ex.length?`已考 ${ex.length} 次・最高 <b>${best}</b> 分・上次 <b>${ex[ex.length-1].s}</b> 分`:'還沒考過模擬考，建議先從「快速小考」開始。'}</p>
+  <div class="note">正式 CCNA 考試是全英文、限時 120 分鐘。模擬考可以按「顯示中文」，但越接近考試，越要練習只看英文作答。</div>`}
+function startExam(k){const [n,m]=EXOPT[k];EX={ids:shuffle(Q.map(q=>q.id)).slice(0,n),pick:{},i:0,end:false,dl:Date.now()+m*6e4,st:Date.now(),zh:false};clearInterval(EXT);EXT=setInterval(tick,1000);renderEx()}
+function tick(){if(!EX||EX.end){clearInterval(EXT);return}const left=EX.dl-Date.now();if(left<=0){toast('時間到，已自動交卷');return finishEx()}const e=document.getElementById('tm');if(e)e.textContent=fmt(left)}
+function renderEx(){const q=Q[EX.ids[EX.i]];const multi=Array.isArray(q.a);const p=EX.pick[q.id]||[];const L='ABCDE';const done=EX.ids.filter(id=>(EX.pick[id]||[]).length).length;
+  $('#v-exam').innerHTML=`<div class="row" style="justify-content:space-between"><span class="progress">第 ${EX.i+1} / ${EX.ids.length} 題・已作答 ${done}</span><span id="tm" style="font:800 28px Archivo,system-ui;color:var(--red)">${fmt(EX.dl-Date.now())}</span></div>
+  <div class="qcard" style="margin-top:10px">${multi?'<span class="chip" style="border-color:var(--red);color:var(--red)">複選：選 '+q.a.length+' 個</span>':''}
+  <p class="qen en">${hl(q.q)}</p><div class="row">${sayBtn(q.q,'朗讀題目')}<button class="say" data-go="ex-zh">${EX.zh?'隱藏中文':'顯示中文'}</button></div>
+  ${EX.zh?`<p class="qzh">${esc(q.z)}</p>`:''}${q.ex?`<pre>${esc(q.ex)}</pre>`:''}
+  <div class="opts">${q.o.map((o,i)=>`<button class="opt${p.includes(i)?' sel':''}" data-exo="${i}"><span class="k">${L[i]}</span><span><span class="en">${esc(o)}</span>${EX.zh&&q.oz&&q.oz[i]?`<span class="oz">${esc(q.oz[i])}</span>`:''}</span></button>`).join('')}</div>
+  <div class="row"><button class="btn" data-go="ex-prev" ${EX.i?'':'disabled'}>上一題</button>${EX.i+1<EX.ids.length?'<button class="btn pri" data-go="ex-next">下一題</button>':''}<button class="btn${EX.i+1<EX.ids.length?'':' pri'}" data-go="ex-ask">交卷</button></div>
+  <p class="sub" style="margin-top:18px">題號（黑色＝已作答，可點選跳題）</p>
+  <div class="dots" style="margin-top:6px">${EX.ids.map((id,i)=>`<button class="dot${(EX.pick[id]||[]).length?' f':''}${i===EX.i?' c':''}" data-exi="${i}" aria-label="第 ${i+1} 題">${i+1}</button>`).join('')}</div></div>`}
+function finishEx(){clearInterval(EXT);if(!EX||EX.end)return;let c=0;const dom={};
+  EX.ids.forEach(id=>{const q=Q[id];const ans=Array.isArray(q.a)?q.a:[q.a];const p=EX.pick[id]||[];const ok=p.length===ans.length&&ans.every(a=>p.includes(a));
+    if(ok)c++;const r=S.ans[id]||[0,0];r[ok?0:1]++;S.ans[id]=r;if(ok)delete S.wrong[id];else S.wrong[id]=1;
+    const dd=dom[q.d]||(dom[q.d]=[0,0]);dd[1]++;if(ok)dd[0]++});
+  const n=EX.ids.length,s=Math.round(c/n*100),sec=Math.round((Math.min(Date.now(),EX.dl)-EX.st)/1000);
+  const d=day();d.q+=n;d.c+=c;S.hist.push({t:Date.now(),k:'e',s,n,c,sec});save();
+  EX.end=true;EX.res={c,n,s,sec,dom};if(location.hash!=='#exam')location.hash='exam';else exResult();window.scrollTo(0,0)}
+function exResult(){const r=EX.res,L='ABCDE';const pass=r.s>=85;
+  const wrong=EX.ids.filter(id=>{const q=Q[id];const ans=Array.isArray(q.a)?q.a:[q.a];const p=EX.pick[id]||[];return!(p.length===ans.length&&ans.every(a=>p.includes(a)))});
+  $('#v-exam').innerHTML=`<h2>${pass?'恭喜，達到目標！':'還差一點，繼續加油'}</h2>
+  <div class="hero" style="align-items:center"><div><div class="score" style="color:${pass?'var(--ok)':'var(--red)'}">${r.s}<span style="font-size:.3em">分</span></div>
+  <p style="margin:6px 0 0">答對 ${r.c} / ${r.n} 題・用時 ${Math.floor(r.sec/60)} 分 ${r.sec%60} 秒・目標 85 分</p></div>
+  <div>${Object.entries(r.dom).map(([k,[a,b]])=>{const p=Math.round(a/b*100);return `<div class="drow"><span>${DOM[k]}</span><div class="bar${p>=85?' ok':''}"><span style="width:${p}%"></span></div><span class="v">${a}/${b}</span></div>`}).join('')}</div></div>
+  <h3>${wrong.length?'答錯的題目（'+wrong.length+' 題，已加入錯題本）':'全部答對！'}</h3>
+  <div class="review">${wrong.map(id=>{const q=Q[id];const ans=Array.isArray(q.a)?q.a:[q.a];const p=EX.pick[id]||[];
+    return `<details><summary class="en">${esc(q.q)}</summary><p class="qzh" style="margin-top:8px">${esc(q.z)}</p>
+    <p>你的答案：${p.length?p.map(i=>L[i]+'. '+esc(q.o[i])).join('；'):'沒作答'}<br><b style="color:var(--ok)">正確答案：${ans.map(i=>L[i]+'. '+esc(q.o[i])).join('；')}</b></p><div class="exp">${esc(q.x)}</div></details>`}).join('')}</div>
+  <div class="row" style="margin-top:18px"><button class="btn pri" data-go="ex-again">再考一次</button>${wrong.length?'<button class="btn" data-go="quiz-wrong">練習錯題</button>':''}<button class="btn" data-go="ex-hist">看成績曲線</button></div>`}
+
+/* ---- reminders & backup ---- */
+function vBackup(){const app=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  $('#v-backup').innerHTML=`<div style="max-width:760px"><h2>提醒與備份</h2>
+  <h3>安裝到 iPhone 主畫面${app?'（你已經安裝了 ✓）':''}</h3>
+  <ol><li>用 <b>Safari</b> 打開這個網站的網址。</li><li>點畫面下方的「分享」按鈕（方框加一個向上的箭頭）。</li><li>往下滑，選「加入主畫面」，再按右上角「新增」。</li><li>之後都從主畫面的「CCNA練習」圖示打開。它會全螢幕顯示，沒有網路也能用。</li></ol>
+  <div class="note">重要：主畫面 App 和 Safari 裡的網頁，成績是<b>分開存</b>的。安裝之後請固定從主畫面圖示打開。</div>
+  <h3>每天提醒自己練習</h3>
+  <p><b>最簡單：用「提醒事項」App</b></p>
+  <ol><li>打開 iPhone 的「提醒事項」，新增一個提醒，例如「練習 CCNA 30 分鐘」。</li><li>點右邊的 ⓘ，打開「日期」和「時間」，設定每天的練習時間（例如晚上 8:00）。</li><li>「重複」選「每天」，按「完成」。</li></ol>
+  <p>時間到，iPhone 就會跳出通知。看到通知後，從主畫面點「CCNA練習」開始練。</p>
+  <p><b>另一個方法：用「捷徑」App 跳通知</b></p>
+  <ol><li>打開「捷徑」→ 下方「自動化」→ 右上「＋」→ 選「特定時間」。</li><li>設定時間、選「每天」，再選「立即執行」，按「下一步」。</li><li>新增動作「顯示通知」，內容寫「今天的 CCNA 任務還沒做喔！」，完成。</li></ol>
+  <h3>備份成績</h3>
+  <p>成績只存在這支手機的這個 App 裡。刪掉主畫面圖示、清除 Safari 資料或換手機時，紀錄就會不見。建議每週備份一次：按「複製備份碼」，再貼到「備忘錄」存起來。</p>
+  <div class="row"><button class="btn pri" data-go="bk-copy">複製備份碼</button><button class="btn" data-go="bk-file">下載備份檔</button></div>
+  <textarea id="bkout" rows="3" readonly style="margin-top:10px;display:none" aria-label="備份碼"></textarea>
+  <h3>還原成績</h3>
+  <p>把之前存的備份碼貼在下面，按「還原」。注意：目前的成績會被備份裡的內容取代。</p>
+  <textarea id="bkin" rows="4" placeholder="把備份碼貼在這裡" aria-label="貼上備份碼"></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn" data-go="bk-load">還原</button></div></div>`}
+const bkCode=()=>'CCNA1:'+JSON.stringify(S);
+
+/* ================= ROUTER & EVENTS ================= */
+const VIEWS={today:vToday,quiz:vQuiz,exam:vExam,words:vWords,lessons:vLessons,subnet:vSubnet,progress:vProgress,backup:vBackup};
+function route(){let h=location.hash.slice(1);if(!VIEWS[h])h='today';
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h)&&a.setAttribute('aria-current','page'));
+  VIEWS[h]();$('#pop').classList.remove('on')}
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+$('#rate').value=S.rate;$('#rate').onchange=e=>{S.rate=e.target.value;save();say('This is the speaking speed.')};
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-say],[data-w],[data-go],[data-opt],[data-know],[data-close],[data-wf],[data-rev],[data-sayw],[data-wo],[data-les],[data-dom],[data-ex],[data-exo],[data-exi],.t');if(!t)return;const ds=t.dataset;
+  if(ds.ex!=null)return startExam(+ds.ex);
+  if(ds.exo!=null){if(!EX||EX.end)return;const q=Q[EX.ids[EX.i]],i=+ds.exo,p=EX.pick[q.id]||[];
+    EX.pick[q.id]=Array.isArray(q.a)?(p.includes(i)?p.filter(x=>x!==i):p.concat(i).slice(-q.a.length)):[i];return renderEx()}
+  if(ds.exi!=null){EX.i=+ds.exi;return renderEx()}
+  if(ds.say!=null)return say(ds.say,ds.lang);
+  if(ds.w!=null)return pop(+ds.w);
+  if(ds.sayw!=null)return say(vSay(V[+ds.sayw]));
+  if(ds.close!=null)return $('#pop').classList.remove('on');
+  if(ds.know!=null){const i=+ds.know;if(S.known[i])delete S.known[i];else{S.known[i]=1;day().w++}save();if($('#pop').classList.contains('on')&&t.closest('#pop'))pop(i);if(!WQ&&location.hash==='#words')vWords();return}
+  if(ds.wf!=null){WF=ds.wf;return vWords()}
+  if(ds.rev!=null){REVEAL[+ds.rev]=1;return vWords()}
+  if(ds.les!=null){const i=+ds.les;if(S.les[i])delete S.les[i];else{S.les[i]=1;day().l++}save();return vLessons()}
+  if(ds.dom!=null)return startQuiz(shuffle(Q.filter(q=>q.d===ds.dom).map(q=>q.id)).slice(0,10),DOM[ds.dom]);
+  if(ds.opt!=null){if(!QS||QS.done)return;const i=+ds.opt;const q=Q[QS.ids[QS.i]];
+    if(Array.isArray(q.a)){QS.pick=QS.pick.includes(i)?QS.pick.filter(x=>x!==i):QS.pick.concat(i).slice(-q.a.length);renderQuiz()}else{QS.pick=[i];answer()}return}
+  if(ds.wo!=null){if(!WQ||WQ.done)return;const o=+ds.wo,k=WQ.ids[WQ.i];WQ.done=true;WQ.pick=o;if(o===k){WQ.score++;if(!S.known[k]){S.known[k]=1;day().w++}save()}say(vSay(V[k]));return renderWQ()}
+  if(t.classList.contains('t')){const tx=t.textContent.replace(/←.*/,'').replace(/\(.*?\)|（.*?）/g,'').trim();return say(tx)}
+  switch(ds.go){
+    case 'today':location.hash='today';break;
+    case 'words-today':WF='today';location.hash='words';vWords();break;
+    case 'quiz-today':startQuiz(dailyQ(),'今日題目');break;
+    case 'quiz-mix':startQuiz(shuffle(Q.map(q=>q.id)).slice(0,10),'隨機');break;
+    case 'quiz-wrong':startQuiz(shuffle(Object.keys(S.wrong).map(Number)).slice(0,10),'錯題本');break;
+    case 'quiz-back':case 'quiz-quit':QS=null;vQuiz();break;
+    case 'zh':QS.showZh=!QS.showZh;renderQuiz();break;
+    case 'submit':answer();break;
+    case 'next':QS.i++;QS.pick=[];QS.done=false;QS.showZh=false;renderQuiz();window.scrollTo(0,0);break;
+    case 'subnet':location.hash='subnet';break;
+    case 'lesson':location.hash='lessons';break;
+    case 'sn-new':newSN();vSubnet();break;
+    case 'wq':startWQ();break;
+    case 'wq-next':WQ.i++;WQ.done=false;WQ.opts=null;renderWQ();break;
+    case 'wq-end':WQ=null;vWords();break;
+    case 'reset':confirmBox('確定要清除所有學習進度嗎？這個動作無法復原，建議先到「提醒與備份」備份。',()=>{const r=S.rate;S=FRESH();S.rate=r;save();route()});break;
+    case 'ex-zh':EX.zh=!EX.zh;renderEx();break;
+    case 'ex-prev':EX.i--;renderEx();break;
+    case 'ex-next':EX.i++;renderEx();window.scrollTo(0,0);break;
+    case 'ex-ask':{const left=EX.ids.filter(id=>!(EX.pick[id]||[]).length).length;confirmBox(left?`還有 ${left} 題沒作答，確定要交卷嗎？`:'確定要交卷嗎？',finishEx);break}
+    case 'ex-again':EX=null;vExam();break;
+    case 'ex-hist':location.hash='progress';break;
+    case 'bk-copy':{const c=bkCode();const o=$('#bkout');o.value=c;o.style.display='block';
+      try{navigator.clipboard.writeText(c).then(()=>toast('已複製！請貼到「備忘錄」保存'),()=>{o.select();toast('請長按上面的文字，選「拷貝」')})}catch(err){o.select();toast('請長按上面的文字，選「拷貝」')}break}
+    case 'bk-file':try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkCode()],{type:'text/plain'}));a.download='ccna-backup-'+TODAY+'.txt';document.body.appendChild(a);a.click();a.remove();toast('已下載備份檔')}catch(err){toast('這裡不能下載，請改用「複製備份碼」')}break;
+    case 'bk-load':{const v=($('#bkin').value||'').trim();let o=null;try{o=JSON.parse(v.replace(/^CCNA1:/,''))}catch(err){}
+      if(!o||typeof o!=='object'||!o.days||!o.ans){toast('備份碼格式不對，請確認有完整貼上');break}
+      confirmBox('確定要用這份備份取代目前的成績嗎？',()=>{S=Object.assign(FRESH(),o);save();toast('還原完成！');location.hash='progress'});break}
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.w'))pop(+e.target.dataset.w);if(e.key==='Escape')$('#pop').classList.remove('on')});
+route();
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
