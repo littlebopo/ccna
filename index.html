@@ -476,7 +476,7 @@ function vToday(){const d=day();const li=nextLesson();
 
 /* ---- quiz ---- */
 let QS=null; /* {ids,i,pick:[],done,score,mode} */
-function startQuiz(ids,mode){QS={ids,i:0,pick:[],done:false,score:0,mode,showZh:false};location.hash='quiz';renderQuiz()}
+function startQuiz(ids,mode){QS={ids,i:0,pick:[],done:false,score:0,mode,showZh:S.qZh!==false};location.hash='quiz';renderQuiz()}
 function vQuiz(){if(QS)return renderQuiz();
   const wn=Object.keys(S.wrong).length;
   $('#v-quiz').innerHTML=`<h2>題庫練習</h2><p class="sub">共 ${Q.length} 題，依 CCNA 六大範圍分類。每輪隨機 10 題。</p>
@@ -517,11 +517,11 @@ function vWords(){const el=$('#v-words');
   let list;if(WF==='today')list=dailyW();else if(WF==='unknown')list=V.map((v,i)=>i).filter(i=>!S.known[i]);else if(WF==='known')list=V.map((v,i)=>i).filter(i=>S.known[i]);else list=V.map((v,i)=>i).filter(i=>WF==='all'||V[i][4]===WF);
   const kn=Object.keys(S.known).length;
   const f=[['today','今日 8 字'],['all','全部'],...Object.entries(WCAT),['unknown','還沒記住'],['known','已記住']];
-  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:end"><div><h2>英文單字</h2><p class="sub">${V.length} 個 CCNA 考試常見英文，已記住 ${kn} 個。點單字聽發音，點模糊的中文看意思。</p></div>
-  <button class="btn pri" data-go="wq">聽音選意思小測驗</button></div>
+  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:end"><div><h2>英文單字</h2><p class="sub">${V.length} 個 CCNA 考試常見英文，已記住 ${kn} 個。點英文單字就會念給你聽。${S.hideZh?'現在是自我測驗模式：中文被遮住，點一下才會出現。':''}</p></div>
+  <div class="row"><button class="btn" data-go="zh-mode">${S.hideZh?'顯示全部中文':'遮住中文（自我測驗）'}</button><button class="btn pri" data-go="wq">聽音選意思小測驗</button></div></div>
   <div class="bar ok" style="margin:12px 0 16px"><span style="width:${kn/V.length*100}%"></span></div>
   <div class="filters">${f.map(([k,n])=>`<button class="btn sm${WF===k?' on':''}" data-wf="${k}">${n}</button>`).join('')}</div>
-  ${list.length?`<div class="grid">${list.map(i=>{const v=V[i];const show=REVEAL[i]||S.known[i];return `<div class="wc${S.known[i]?' known':''}">
+  ${list.length?`<div class="grid">${list.map(i=>{const v=V[i];const show=!S.hideZh||REVEAL[i]||S.known[i];return `<div class="wc${S.known[i]?' known':''}">
    <div class="row" style="justify-content:space-between"><button class="wd en" data-sayw="${i}">${esc(v[0])}</button><span class="chip">${WCAT[v[4]]}</span></div>
    <div class="zh${show?'':' hide'}" data-rev="${i}" title="點一下看中文">${esc(v[1])}</div>
    <div class="s"><span class="en">${esc(v[2])}</span><br>${show?esc(v[3]):''}</div>
@@ -614,7 +614,7 @@ function vExam(){if(EX)return EX.end?exResult():renderEx();
   <div class="tbl" style="margin-top:16px">${EXOPT.map(([n,m,name],i)=>`<div class="task"><div class="big num">${n}<small>題</small></div><div><b>${name}</b><p>限時 ${m} 分鐘，平均每題約 1.2 分鐘</p></div><div class="act"><button class="btn pri" data-ex="${i}">開始考試</button></div></div>`).join('')}</div>
   <p>${ex.length?`已考 ${ex.length} 次・最高 <b>${best}</b> 分・上次 <b>${ex[ex.length-1].s}</b> 分`:'還沒考過模擬考，建議先從「快速小考」開始。'}</p>
   <div class="note">正式 CCNA 考試是全英文、限時 120 分鐘。模擬考可以按「顯示中文」，但越接近考試，越要練習只看英文作答。</div>`}
-function startExam(k){const [n,m]=EXOPT[k];EX={ids:shuffle(Q.map(q=>q.id)).slice(0,n),pick:{},i:0,end:false,dl:Date.now()+m*6e4,st:Date.now(),zh:false};clearInterval(EXT);EXT=setInterval(tick,1000);renderEx()}
+function startExam(k){const [n,m]=EXOPT[k];EX={ids:shuffle(Q.map(q=>q.id)).slice(0,n),pick:{},i:0,end:false,dl:Date.now()+m*6e4,st:Date.now(),zh:S.qZh!==false};clearInterval(EXT);EXT=setInterval(tick,1000);renderEx()}
 function tick(){if(!EX||EX.end){clearInterval(EXT);return}const left=EX.dl-Date.now();if(left<=0){toast('時間到，已自動交卷');return finishEx()}const e=document.getElementById('tm');if(e)e.textContent=fmt(left)}
 function renderEx(){const q=Q[EX.ids[EX.i]];const multi=Array.isArray(q.a);const p=EX.pick[q.id]||[];const L='ABCDE';const done=EX.ids.filter(id=>(EX.pick[id]||[]).length).length;
   $('#v-exam').innerHTML=`<div class="row" style="justify-content:space-between"><span class="progress">第 ${EX.i+1} / ${EX.ids.length} 題・已作答 ${done}</span><span id="tm" style="font:800 28px Archivo,system-ui;color:var(--red)">${fmt(EX.dl-Date.now())}</span></div>
@@ -700,17 +700,18 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-say],[data
     case 'quiz-mix':startQuiz(shuffle(Q.map(q=>q.id)).slice(0,10),'隨機');break;
     case 'quiz-wrong':startQuiz(shuffle(Object.keys(S.wrong).map(Number)).slice(0,10),'錯題本');break;
     case 'quiz-back':case 'quiz-quit':QS=null;vQuiz();break;
-    case 'zh':QS.showZh=!QS.showZh;renderQuiz();break;
+    case 'zh':QS.showZh=!QS.showZh;S.qZh=QS.showZh;save();renderQuiz();break;
     case 'submit':answer();break;
-    case 'next':QS.i++;QS.pick=[];QS.done=false;QS.showZh=false;renderQuiz();window.scrollTo(0,0);break;
+    case 'next':QS.i++;QS.pick=[];QS.done=false;QS.showZh=S.qZh!==false;renderQuiz();window.scrollTo(0,0);break;
     case 'subnet':location.hash='subnet';break;
     case 'lesson':location.hash='lessons';break;
     case 'sn-new':newSN();vSubnet();break;
     case 'wq':startWQ();break;
+    case 'zh-mode':S.hideZh=!S.hideZh;REVEAL={};save();vWords();break;
     case 'wq-next':WQ.i++;WQ.done=false;WQ.opts=null;renderWQ();break;
     case 'wq-end':WQ=null;vWords();break;
     case 'reset':confirmBox('確定要清除所有學習進度嗎？這個動作無法復原，建議先到「提醒與備份」備份。',()=>{const r=S.rate;S=FRESH();S.rate=r;save();route()});break;
-    case 'ex-zh':EX.zh=!EX.zh;renderEx();break;
+    case 'ex-zh':EX.zh=!EX.zh;S.qZh=EX.zh;save();renderEx();break;
     case 'ex-prev':EX.i--;renderEx();break;
     case 'ex-next':EX.i++;renderEx();window.scrollTo(0,0);break;
     case 'ex-ask':{const left=EX.ids.filter(id=>!(EX.pick[id]||[]).length).length;confirmBox(left?`還有 ${left} 題沒作答，確定要交卷嗎？`:'確定要交卷嗎？',finishEx);break}
