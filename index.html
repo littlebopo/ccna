@@ -30,6 +30,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system
 .score{font:800 clamp(72px,14vw,130px)/1 "Archivo",system-ui;font-stretch:118%}
 textarea{width:100%;max-width:640px;font:14px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 ol li{margin:4px 0}
+.gl{line-height:2.55}pre.gl{line-height:2.7}
+ruby.g{ruby-align:center;cursor:pointer}span.g{cursor:pointer}
+ruby.g rt{font:500 12px/1.15 -apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;color:var(--red);letter-spacing:0;font-stretch:normal}
+.opt ruby.g{cursor:inherit}.opt ruby.g rt{color:var(--mut)}
+.g[data-g]:hover{background:color-mix(in srgb,var(--red) 10%,transparent)}
+.g.ph{border-bottom:2px dotted var(--red)}
 .review details{border-bottom:1px solid var(--line);padding:10px 0}.review summary{cursor:pointer;font-weight:700}
 .num,.en{font-family:"Archivo","Noto Sans TC",sans-serif}
 .band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
@@ -145,8 +151,8 @@ a{color:var(--red)}
 <header class="top">
   <div class="brand">
     <div><h1>CCNA <i>每日</i>練習</h1><p class="sub">英文看不懂也沒關係：每題都有中文翻譯、點單字就能聽發音。</p></div>
-    <label class="row" style="gap:8px;font-size:14px"><span>英文語速</span>
-      <select id="rate" class="btn sm"><option value="0.6">很慢</option><option value="0.8">慢</option><option value="1">正常</option></select></label>
+    <div class="row" style="gap:8px"><button id="glb" class="btn sm" data-go="gloss" aria-pressed="true">逐字翻譯：開</button><label class="row" style="gap:8px;font-size:14px"><span>英文語速</span>
+      <select id="rate" class="btn sm"><option value="0.6">很慢</option><option value="0.8">慢</option><option value="1">正常</option></select></label></div>
   </div>
   <nav id="nav">
     <a href="#today">今日任務</a><a href="#quiz">題庫練習</a><a href="#exam">模擬考</a><a href="#words">英文單字</a><a href="#lessons">基礎課程</a><a href="#subnet">子網路計算</a><a href="#progress">我的成績</a><a href="#backup">提醒與備份</a>
@@ -311,6 +317,8 @@ const V=[
 ['retrieve','取得；讀取','GET retrieves data.','GET 用來取得資料。','a'],
 ];
 const VW={};V.forEach((v,i)=>VW[v[0].toLowerCase()]=i);
+/* 逐字翻譯字典 */
+const GL={};'a 一個|aaa 認證授權計帳|above 上方的|access 存取|accounting 計帳|ack 確認|acknowledge 確認收到|acknowledges 確認收到|acl 存取控制清單|action 行動|address 位址|address-table 位址表|addresses 位址|addressing 定址|adds 加入|administrative 管理的|administrator 管理員|agentless 免代理程式|alert 警報|all 所有|allocation 配置|allow 允許|allowed 被允許|allows 允許|an 一個|and 和|another 另一個|ansible Ansible工具|any 任何|api 程式介面|application 應用程式|applications 應用程式|are 是|area 區域|arp 位址解析|arrives 到達|as 作為|assign 指派|assignment 指派|assigns 指派|at 在|attack 攻擊|attacker 攻擊者|attackers 攻擊者|audit 稽核|authenticate 驗證身分|authentication 認證|authority 權限|authorization 授權|automatically 自動地|automation 自動化|available 可用的|away 掉|back 回|bandwidth 頻寬|based 根據|be 是|become 成為|becomes 變成|before 之前|belongs 屬於|benefit 好處|best 最佳的|bits 位元|blocks 阻擋|boots 開機|braces 括號|bridge 橋接器|brief 摘要|broadcast 廣播|broadcasts 廣播|brute 暴力|builds 建立|bundles 綑綁|by 藉由|c 代碼C|cable 線材|campus 園區|can 可以|card 卡|carries 承載|causes 造成|cdp Cisco探索協定|centralized 集中的|centrally 集中地|channels 頻道|characteristic 特性|checks 檢查|chef Chef工具|choose 選擇|chooses 選擇|cisco 思科|cli 命令列|clients 用戶端|clocks 時鐘|close 靠近|coaxial 同軸|code 代碼|collapsed 合併的|collision 碰撞|collisions 碰撞|com .com網域|combined 合併|command 指令|commands 指令|common 常見的|compared 相比|configuration 設定|configure 設定|configured 被設定|configures 設定|configuring 正在設定|connect 連接|connected 已連接|connection 連線|connection-oriented 連線導向|connectionless 非連線導向|connectivity 連線|connects 連接|contains 包含|control 控制|controller 控制器|controller-based 以控制器為主|controls 控制|core 核心|cost 成本|count 計數|create 建立|creates 建立|crossover 交叉線|crypto 加密|csv CSV格式|curly 捲曲的|data 資料|dead 失效|debugging 除錯|decides 決定|default 預設|default-gateway 預設閘道|delay 延遲|delete 刪除|delivery 傳送|denial 阻斷|denies 拒絕|deny 拒絕|describe 描述|describes 描述|design 設計|destination 目的地|destinations 目的地|device 設備|devices 設備|dhcp 自動分配IP|different 不同的|directly 直接地|disable 停用|discovers 發現|displays 顯示|distance 距離|distribution 分配|divide 分割|dns 網域名稱系統|do 做|does 做|domain 網域|domains 網域|doubled 加倍|down 關閉|drag 拖曳|drop 丟棄|drops 丟棄|dtp 動態主幹協定|duplex 雙工|dynamic 動態的|each 每個|eastbound 東向|effect 效果|elected 選出|email 電子郵件|emails 電子郵件|emergency 緊急|enable 啟用|enabling 啟用|encapsulation 封裝|encrypt 加密|encrypts 加密|engineer 工程師|engineering 工程|ensure 確保|entering 輸入|eq 等於|equal 相等|error 錯誤|errors 錯誤|etherchannel 以太通道|every 每個|except 除了|exhibit 附圖|exploit 利用漏洞|fake 假的|faster 更快的|fc00 FC00開頭|fe80 FE80開頭|ff00 FF00開頭|fiber 光纖|field 欄位|filter 過濾|filters 過濾|fin 結束旗標|firewall 防火牆|first 第一|flags 旗標|flood 氾濫轉送|flooding 洪泛|floods 氾濫轉送|for 為了|force 暴力|format 格式|forward 轉送|forwarding 轉送|forwards 轉送|frame 訊框|frames 訊框|from 從|ftp 檔案傳輸|full 全|function 功能|g0 介面g0|gateway 閘道|generate 產生|get 取得|ghz 吉赫|gigabitethernet0 GigabitEthernet0介面|gives 給|global 全球|goes 前往|guarantees 保證|handshake 交握|has 有|have 有|header 標頭|hello 招呼封包|helper-address 協助位址|high 高|highest 最高|hop 跳|host 主機|hostname 主機名稱|hostnames 主機名稱|hosts 主機|how 如何|hsrp 熱備援路由|http 網頁協定|https 安全網頁協定|hub 集線器|hubs 集線器|human 人為的|icmp 控制訊息協定|id 識別碼|identifies 識別|identify 識別|ieee IEEE組織|immediately 立刻|important 重要的|in 在…裡|increase 增加|inside 內部|interface 介面|interfaces 介面|internet 網際網路|into 進入|ip IP位址|is 是|it 它|items 項目|its 它的|json JSON格式|key 金鑰；鍵|key-value 鍵值|l 代碼L|lacp 鏈路聚合協定|lan 區域網路|last 最後|latency 延遲|layer 層|layers 層|length 長度|lets 讓|level 等級|levels 等級|lightweight 輕量型|limits 限制|link 連線|link-local 鏈路本地|links 連線|lldp 鏈路探索協定|local 本機的|log 日誌|logical 邏輯的|login 登入|long 長|longer 更長|longest 最長的|loop 迴圈|loops 迴圈|lost 遺失的|low 低|lower 更低|lowest 最低的|mac 實體位址|main 主要的|malware 惡意軟體|manage 管理|management 管理|manages 管理|manually 手動地|many 許多|mask 遮罩|match 符合|matches 符合|maximum 最大|mean 代表|means 代表|meets 符合|messages 訊息|method 方法|metric 度量值|mode 模式|model 模型|modem 數據機|monitor 監控|most 最|moves 移到|multicast 多播|must 必須|name 名稱|names 名稱|nat 位址轉換|nat64 IPv6轉IPv4|native 原生|needed 需要的|needs 需要|negotiation 協商|neighbor 鄰居|neighbors 鄰居|network 網路|networking 網路技術|networks 網路|next 下一個|no 沒有|northbound 北向|not 不|notification 通知|ntp 時間同步協定|number 號碼|numbers 號碼|o 代碼O|of 的|on 在…上|one 一|only 只有|open 開放的|order 順序|osi OSI模型|ospf OSPF路由協定|out 出去|output 輸出|overlap 重疊|overload 多載|packet 封包|packets 封包|pagp 埠聚合協定|pair 一對|pairs 對|parameters 參數|password 密碼|password-encryption 密碼加密|passwords 密碼|pat 埠位址轉換|pc 電腦|permit 允許|phishing 網路釣魚|physical 實體|ping 連線測試|pizza 披薩|placed 放置|plaintext 明文|plane 平面|playbook 劇本|playbooks 劇本|please 請|point 點|points 點|pool 位址池|port 埠|portfast 快速埠|ports 埠|possible 可能的|post 新增|power 電源|prefix 前綴|presentation 展示|prevent 防止|prevents 防止|prioritize 優先處理|prioritizes 優先處理|priority 優先權|private 私有的|proprietary 專有的|protect 保護|protocol 協定|provides 提供|public 公有的|puppet Puppet工具|purpose 目的|put 更新|qos 服務品質|r1 路由器R1|ranges 範圍|reachable 可到達|reads 讀取|receive 接收|received 收到的|receives 收到|receiving 接收的|reduces 減少|redundancy 備援|redundant 多餘的|refer 參考|reliable 可靠的|remote 遠端|repeater 中繼器|request 請求|requests 請求|required 必要的|requirement 需求|resolve 解析|resolves 解析|resort 手段|responsible 負責的|rest REST架構|restrict 限制|retransmits 重傳|retrieve 取得|retrieves 取得|rip RIP路由協定|rollover 翻轉線|root 根|route 路由|router 路由器|routers 路由器|routes 路由|routing 路由|rsa RSA加密|rst 重置旗標|running 執行中|running-config 目前設定|s 代碼S|same 相同的|sausage 香腸|sdn 軟體定義網路|secret 加密密碼|secure 安全的|security 安全|see 查看|segment 區段|segments 區段|sends 傳送|sent 送出|separate 分開的|server 伺服器|service 服務|session 連線階段|seven 七|several 數個|severe 嚴重的|severity 嚴重程度|share 共用|should 應該|show 顯示|shows 顯示|shut 關閉|shutdown 關閉|shuts 關閉|smtp 郵件傳送協定|snmp 網路管理協定|social 社交|source 來源|southbound 南向|spanning 擴展|speaking 說話|speed 速度|ssh 安全遠端連線|ssid 無線網路名稱|stand 代表|standard 標準|start 開始|state 狀態|statement 敘述|statements 敘述|static 靜態|status 狀態|steal 偷|storm 風暴|stp 擴展樹協定|straight-through 直通線|strong 強的|subnet 子網路|succeeded 成功|such 這樣的|support 支援|supports 支援|switch 交換器|switches 交換器|switchport 交換埠|syn 同步旗標|syn-ack 同步確認|synchronize 同步|synchronizes 同步|syslog 系統日誌|table 表|tag 標籤|talk 溝通|talks 溝通|tcp TCP協定|telnet 遠端登入(不加密)|test 測試|tftp 簡易檔案傳輸|that 那個|the 這|their 他們的|this 這個|threat 威脅|three-way 三向|throw 丟|time 時間|timers 計時器|to 到|tool 工具|traditional 傳統的|traditionally 傳統上|traffic 流量|translate 轉換|translates 轉換|transport 傳輸|tree 樹|trick 欺騙|troubleshoot 排除故障|true 正確的|trunk 主幹|tunnel 通道|two 二|two-tier 兩層式|type 類型|udp UDP協定|unicast 單播|unique 唯一的|unknown 未知的|untagged 無標籤的|unused 未使用的|unwanted 不想要的|usable 可用的|use 使用|used 被使用|users 使用者|uses 使用|using 使用|usually 通常|verify 驗證|via 經由|violation 違規|vlan 虛擬區域網路|vlans 虛擬區域網路|voice 語音|vpn 虛擬私人網路|vrrp 虛擬路由備援|vtp VLAN主幹協定|vulnerability 漏洞|wan 廣域網路|wants 想要|was 被|web 網頁|wep WEP加密(舊)|what 什麼|when 當|where 哪裡|which 哪一個|who 誰|wi-fi 無線網路|will 將會|wins 勝出|wireless 無線|with 用；有|wlc 無線控制器|wpa WPA加密|wpa2 WPA2加密|wpa3 WPA3加密|written 寫成|www 全球資訊網|xml XML格式|yaml YAML格式|lab 實驗|ipv4 IPv4位址|ipv6 IPv6位址'.split('|').forEach(p=>{const i=p.indexOf(' ');GL[p.slice(0,i)]=p.slice(i+1)});
 
 /* questions: d=domain q=英文 z=中文 o=選項 oz=選項中文 a=答案(數字或陣列) x=詳解 ex=附圖 */
 const Q=[
@@ -401,7 +409,7 @@ const LES=[
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=null;try{S=JSON.parse(localStorage.getItem('ccna-daily-v1')||'null')}catch(e){}
-const FRESH=()=>({ans:{},wrong:{},known:{},days:{},les:{},rate:'0.8',sn:[0,0],hist:[]});
+const FRESH=()=>({ans:{},wrong:{},known:{},days:{},les:{},rate:'0.8',sn:[0,0],hist:[],my:{}});
 S=Object.assign(FRESH(),S||{});
 const save=()=>{try{localStorage.setItem('ccna-daily-v1',JSON.stringify(S))}catch(e){}};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -431,6 +439,27 @@ const keys=Object.keys(VW).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+
 const RE=new RegExp('\\b('+keys.join('|')+')(es|s)?\\b','gi');
 const hl=t=>esc(t).replace(RE,(m,w)=>{const i=VW[w.toLowerCase()];return i==null?m:`<span class="w" data-w="${i}" tabindex="0" role="button">${m}</span>`});
 
+const short=z=>String(z).replace(/（.*?）|\(.*?\)/g,'').trim();
+const PH=Object.keys(VW).filter(k=>k.includes(' ')).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+const TOK=new RegExp('('+PH.join('|')+')(?![A-Za-z0-9-])|([A-Za-z][A-Za-z0-9-]*)','gi');
+function lk(w){w=String(w).toLowerCase();if(GL[w])return GL[w];if(VW[w]!=null)return short(V[VW[w]][1]);
+  for(const [a,b] of [['ies','y'],['es',''],['s',''],['ed',''],['ed','e'],['ing',''],['ing','e']])if(w.endsWith(a)){const r=w.slice(0,-a.length)+b;if(GL[r])return GL[r];if(VW[r]!=null)return short(V[VW[r]][1])}return ''}
+const glossOn=()=>S.gloss!==false;
+/* 把英文句子變成「每個字上方有中文」；tap=true 時每個字可以點 */
+function gloss(t,tap){t=String(t);let out='',last=0;
+  t.replace(TOK,(m,ph,w,off)=>{if(off>0&&/[A-Za-z0-9]/.test(t[off-1]))return m;
+    out+=esc(t.slice(last,off));last=off+m.length;
+    const zh=ph?short(V[VW[ph.toLowerCase()]][1]):lk(w);const cls='g'+(ph?' ph':'');const da=tap?` data-g="${esc(m.toLowerCase())}" role="button" tabindex="0"`:'';
+    out+=glossOn()&&zh&&zh.toLowerCase()!==m.toLowerCase()?`<ruby class="${cls}"${da}>${esc(m)}<rt>${esc(zh)}</rt></ruby>`:(tap?`<span class="${cls}"${da}>${esc(m)}</span>`:esc(m));return m});
+  return out+esc(t.slice(last))}
+let POPSENT='';
+function popG(key,sent){const vi=VW[key],v=vi!=null?V[vi]:null;const zh=v?v[1]:(lk(key)||'（字典沒有收錄這個字）');POPSENT=sent||'';const spk=v?vSay(v):key;
+  const p=$('#pop');p.innerHTML=`<div class="row" style="justify-content:space-between"><span class="wd en">${esc(key)}</span><button class="btn sm" data-close>關閉</button></div>
+  <div style="font-weight:700;font-size:18px;margin:4px 0 6px">${esc(zh)}</div>
+  ${v?`<div class="en">${esc(v[2])}</div><div style="color:var(--mut)">${esc(v[3])}</div>`:''}
+  ${sent&&!v?`<div style="color:var(--mut);font-size:14px">出現在：<span class="en">${esc(sent.length>140?sent.slice(0,140)+'…':sent)}</span></div>`:''}
+  <div class="row" style="margin-top:10px">${sayBtn(spk,'聽發音')}${v?sayBtn(v[2],'例句'):''}<button class="btn sm" data-my="${esc(key)}">${S.my[key]?'已在單字本 ✓（再按移除）':'加入我的單字本'}</button></div>`;
+  p.classList.add('on');say(spk)}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
 function pop(i){const v=V[i];const p=$('#pop');
   p.innerHTML=`<div class="row" style="justify-content:space-between"><span class="wd en">${esc(v[0])}</span><button class="btn sm" data-close>關閉</button></div>
@@ -472,7 +501,7 @@ function vToday(){const d=day();const li=nextLesson();
   ${t(d.s,GOAL.s,'子網路計算','CCNA 最重要的計算題，每天答對 5 題，速度會越來越快。','開始計算','subnet')}
   ${t(d.l,GOAL.l,'讀一課','下一課：'+esc(LES[li][0]),'去上課','lesson')}
   </div>
-  <div class="note"><b>給新手的提醒：</b>英文題目裡有紅色虛線的字，點一下就會念給你聽、顯示中文。看不懂整題時，按「顯示中文」，但試著先自己猜猜看，英文會進步得比較快。</div>`}
+  <div class="note"><b>給新手的提醒：</b>開啟「逐字翻譯」時，每個英文字上方都有小小的中文。點任何一個字，就會念給你聽，還能加入「我的單字本」。看不懂整題時，按「顯示中文」，但試著先自己猜猜看，英文會進步得比較快。</div>`}
 
 /* ---- quiz ---- */
 let QS=null; /* {ids,i,pick:[],done,score,mode} */
@@ -484,8 +513,11 @@ function vQuiz(){if(QS)return renderQuiz();
   ${Object.entries(DOM).map(([k,n])=>{const qs=Q.filter(q=>q.d===k);const a=qs.filter(q=>S.ans[q.id]);const c=a.reduce((s,q)=>s+S.ans[q.id][0],0),t=a.reduce((s,q)=>s+S.ans[q.id][0]+S.ans[q.id][1],0);
    return `<div class="task"><div class="big num" style="font-size:36px">${qs.length}<small>題</small></div><div><b>${n}</b><p>做過 ${a.length} 題・正確率 ${t?Math.round(c/t*100)+'%':'—'}</p></div><div class="act"><button class="btn" data-dom="${k}">練習這個範圍</button></div></div>`}).join('')}
   </div>
-  <div class="row" style="margin-top:18px"><button class="btn pri" data-go="quiz-mix">全部範圍隨機 10 題</button><button class="btn" data-go="quiz-wrong" ${wn?'':'disabled'}>錯題本（${wn} 題）</button><button class="btn" data-go="quiz-today">今日題目</button></div>`}
+  <div class="row" style="margin-top:18px"><button class="btn pri" data-go="quiz-mix">全部範圍隨機 10 題</button><button class="btn" data-go="quiz-wrong" ${wn?'':'disabled'}>錯題本（${wn} 題）</button><button class="btn" data-go="quiz-today">今日題目</button></div>
+  <div class="note"><b>閱讀模式：</b>不用作答，直接看題目、答案和詳解，配合逐字翻譯慢慢讀，順便收集看不懂的單字。<br><button class="btn" data-go="quiz-read" style="margin-top:10px">開始閱讀模式</button></div>`}
 function renderQuiz(){const el=$('#v-quiz');if(!QS)return vQuiz();
+  if(QS.read&&QS.i>=QS.ids.length){el.innerHTML=`<h2>閱讀完成！</h2><p>看了 ${QS.ids.length} 題。記得到「我的單字本」複習剛剛收集的字。</p><div class="row"><button class="btn pri" data-go="quiz-back">回題庫</button><button class="btn" data-go="words-my">看我的單字本</button></div>`;QS=null;return}
+  if(QS.read)QS.done=true;
   if(QS.i>=QS.ids.length){const n=QS.ids.length;if(!QS.logged){QS.logged=1;S.hist.push({t:Date.now(),k:'q',s:Math.round(QS.score/n*100),n,c:QS.score});save()}el.innerHTML=`<h2>這輪完成！</h2><div class="kpis"><div><div class="n num">${QS.score}/${n}</div><span>答對題數</span></div><div><div class="n num">${Math.round(QS.score/n*100)}%</div><span>正確率</span></div></div>
    <p>${QS.score/n>=.8?'表現很好！CCNA 及格大約要 80% 以上的正確率，繼續保持。':'沒關係，答錯的題目已經放進錯題本，明天會再出現。把詳解看懂比答對更重要。'}</p>
    <div class="row"><button class="btn pri" data-go="quiz-back">回題庫</button><button class="btn" data-go="today">回今日任務</button></div>`;QS=null;return}
@@ -493,13 +525,13 @@ function renderQuiz(){const el=$('#v-quiz');if(!QS)return vQuiz();
   const full=q.q+(multi?'':'')+' '+q.o.map((o,i)=>L[i]+'. '+o).join('. ');
   el.innerHTML=`<div class="row" style="justify-content:space-between"><span class="progress">第 ${QS.i+1} / ${QS.ids.length} 題${QS.mode?'・'+QS.mode:''}</span><button class="btn sm" data-go="quiz-quit">結束這輪</button></div>
   <div class="qcard" style="margin-top:10px"><span class="chip">${DOM[q.d]}</span>${multi?' <span class="chip" style="border-color:var(--red);color:var(--red)">複選：選 '+ans.length+' 個</span>':''}
-  <p class="qen en">${hl(q.q)}</p>
+  <p class="qen en gl" data-sent="${esc(q.q)}">${gloss(q.q,true)}</p>
   <div class="row">${sayBtn(q.q,'朗讀題目')}${sayBtn(full,'題目＋選項')}<button class="say" data-go="zh">${QS.showZh?'隱藏中文':'顯示中文'}</button></div>
   ${QS.showZh?`<p class="qzh">${esc(q.z)}</p>`:''}
-  ${q.ex?`<pre>${esc(q.ex)}</pre>`:''}
+  ${q.ex?`<pre class="gl">${gloss(q.ex,true)}</pre>`:''}
   <div class="opts">${q.o.map((o,i)=>{let c='';if(QS.done){if(ans.includes(i))c=' right';else if(QS.pick.includes(i))c=' bad'}else if(QS.pick.includes(i))c=' sel';
-   const oz=q.oz&&q.oz[i];return `<button class="opt${c}" data-opt="${i}" ${QS.done?'aria-disabled="true"':''}><span class="k">${L[i]}</span><span><span class="en">${esc(o)}</span>${QS.showZh&&oz?`<span class="oz">${esc(oz)}</span>`:''}</span></button>`}).join('')}</div>
-  ${QS.done?`<div class="exp">${QS.ok?'<b class="r">答對了！</b>':'<b class="x">答錯了。</b>正確答案是 '+ans.map(i=>L[i]).join('、')+'。'}<p style="margin:6px 0 0">${esc(q.x)}</p></div>
+   const oz=q.oz&&q.oz[i];return `<button class="opt${c}" data-opt="${i}" ${QS.done?'aria-disabled="true"':''}><span class="k">${L[i]}</span><span><span class="en gl">${gloss(o,false)}</span>${QS.showZh&&oz?`<span class="oz">${esc(oz)}</span>`:''}</span></button>`}).join('')}</div>
+  ${QS.done?`<div class="exp">${QS.read?'<b class="r">正確答案：'+ans.map(i=>L[i]).join('、')+'</b>':QS.ok?'<b class="r">答對了！</b>':'<b class="x">答錯了。</b>正確答案是 '+ans.map(i=>L[i]).join('、')+'。'}<p style="margin:6px 0 0">${esc(q.x)}</p></div>
    <div class="row"><button class="btn pri" data-go="next">${QS.i+1<QS.ids.length?'下一題':'看結果'}</button>${!QS.showZh?'<button class="btn" data-go="zh">對照中文題目</button>':''}</div>`
    :multi?`<button class="btn pri" data-go="submit" ${QS.pick.length===ans.length?'':'disabled'}>送出答案</button>`:''}
   </div>`}
@@ -514,9 +546,10 @@ function answer(){const q=Q[QS.ids[QS.i]];const ans=Array.isArray(q.a)?q.a:[q.a]
 let WF='today',WQ=null,REVEAL={};
 function vWords(){const el=$('#v-words');
   if(WQ)return renderWQ();
+  if(WF==='my')return myWords();
   let list;if(WF==='today')list=dailyW();else if(WF==='unknown')list=V.map((v,i)=>i).filter(i=>!S.known[i]);else if(WF==='known')list=V.map((v,i)=>i).filter(i=>S.known[i]);else list=V.map((v,i)=>i).filter(i=>WF==='all'||V[i][4]===WF);
   const kn=Object.keys(S.known).length;
-  const f=[['today','今日 8 字'],['all','全部'],...Object.entries(WCAT),['unknown','還沒記住'],['known','已記住']];
+  const f=[['today','今日 8 字'],['my','我的單字本（'+Object.keys(S.my).length+'）'],['all','全部'],...Object.entries(WCAT),['unknown','還沒記住'],['known','已記住']];
   el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:end"><div><h2>英文單字</h2><p class="sub">${V.length} 個 CCNA 考試常見英文，已記住 ${kn} 個。點英文單字就會念給你聽。${S.hideZh?'現在是自我測驗模式：中文被遮住，點一下才會出現。':''}</p></div>
   <div class="row"><button class="btn" data-go="zh-mode">${S.hideZh?'顯示全部中文':'遮住中文（自我測驗）'}</button><button class="btn pri" data-go="wq">聽音選意思小測驗</button></div></div>
   <div class="bar ok" style="margin:12px 0 16px"><span style="width:${kn/V.length*100}%"></span></div>
@@ -524,8 +557,16 @@ function vWords(){const el=$('#v-words');
   ${list.length?`<div class="grid">${list.map(i=>{const v=V[i];const show=!S.hideZh||REVEAL[i]||S.known[i];return `<div class="wc${S.known[i]?' known':''}">
    <div class="row" style="justify-content:space-between"><button class="wd en" data-sayw="${i}">${esc(v[0])}</button><span class="chip">${WCAT[v[4]]}</span></div>
    <div class="zh${show?'':' hide'}" data-rev="${i}" title="點一下看中文">${esc(v[1])}</div>
-   <div class="s"><span class="en">${esc(v[2])}</span><br>${show?esc(v[3]):''}</div>
+   <div class="s"><span class="en gl" data-sent="${esc(v[2])}">${gloss(v[2],true)}</span><br>${show?esc(v[3]):''}</div>
    <div class="row" style="margin-top:auto">${sayBtn(vSay(v),'單字')}${sayBtn(v[2],'例句')}<button class="say" data-know="${i}">${S.known[i]?'已記住 ✓':'我記住了'}</button></div></div>`}).join('')}</div>`:'<p>這裡目前沒有單字。</p>'}`}
+function myWords(){const el=$('#v-words');const E=Object.entries(S.my).sort((a,b)=>b[1].t-a[1].t);
+  const f=[['today','今日 8 字'],['my','我的單字本（'+E.length+'）'],['all','全部'],...Object.entries(WCAT),['unknown','還沒記住'],['known','已記住']];
+  el.innerHTML=`<h2>我的單字本</h2><p class="sub">在題目、例句裡點一下看不懂的字，按「加入我的單字本」，就會收集到這裡，連同它出現的句子。</p>
+  <div class="filters" style="margin-top:12px">${f.map(([k,n])=>`<button class="btn sm${WF===k?' on':''}" data-wf="${k}">${n}</button>`).join('')}</div>
+  ${E.length?`<div class="grid">${E.map(([k,o])=>`<div class="wc"><button class="wd en" data-say="${esc(VW[k]!=null?vSay(V[VW[k]]):k)}">${esc(k)}</button>
+   <div class="zh">${esc(o.zh)}</div>${o.s?`<div class="s"><span class="en gl" data-sent="${esc(o.s)}">${gloss(o.s.length>160?o.s.slice(0,160)+'…':o.s,true)}</span></div>`:''}
+   <div class="row" style="margin-top:auto">${sayBtn(VW[k]!=null?vSay(V[VW[k]]):k,'單字')}${o.s?sayBtn(o.s,'句子'):''}<button class="say" data-my="${esc(k)}">移除</button></div></div>`).join('')}</div>`
+  :'<div class="note">單字本還是空的。去「題庫練習」做題時，點題目裡看不懂的英文字，再按「加入我的單字本」試試看。</div>'}`}
 function startWQ(){const pool=shuffle(dailyW().concat(shuffle(V.map((v,i)=>i)).slice(0,10))).filter((x,i,a)=>a.indexOf(x)===i).slice(0,10);
   WQ={ids:pool,i:0,done:false,score:0,opts:null};renderWQ()}
 function renderWQ(){const el=$('#v-words');
@@ -557,7 +598,7 @@ function vSubnet(){if(!SN)newSN();const s=SN;const pre=s.ip.slice(0,3).join('.')
   const [zh,en,ans]=Qs[s.kind];s.ans=ans;const d=day();
   $('#v-subnet').innerHTML=`<div class="sn"><h2>子網路計算</h2><p class="sub">今天答對 ${d.s} / ${GOAL.s}・累計 ${S.sn[0]} 對 ${S.sn[1]} 錯。用「區塊大小」法：256 − 遮罩最後一組。</p>
   <div class="ip num">${s.ip.join('.')}/${s.p}</div>
-  <p class="en" style="font-weight:600;margin:0">${esc(en)} ${sayBtn(en,'聽')}</p><p style="margin:4px 0 12px">${zh}</p>
+  <p class="en gl" style="font-weight:600;margin:0" data-sent="${esc(en)}">${gloss(en,true)} ${sayBtn(en,'聽')}</p><p style="margin:4px 0 12px">${zh}</p>
   <form id="snf" class="row"><input id="sni" inputmode="decimal" autocomplete="off" placeholder="${s.kind==='hosts'?'例如 62':'例如 '+pre+'64'}" ${s.done?'disabled':''} aria-label="你的答案"><button class="btn pri" ${s.done?'disabled':''}>檢查</button><button type="button" class="btn" data-go="sn-new">換一題</button></form>
   ${s.done?`<div class="exp" style="margin-top:14px">${s.ok?'<b class="r">答對了！</b>':'<b class="x">答錯了。</b>正確答案：<b>'+esc(ans)+'</b>'}
    <p style="margin:8px 0 0">解法：/${s.p} → 遮罩最後一組 = ${maskLast} → 區塊大小 = 256 − ${maskLast} = <b>${s.blk}</b><br>
@@ -619,9 +660,9 @@ function tick(){if(!EX||EX.end){clearInterval(EXT);return}const left=EX.dl-Date.
 function renderEx(){const q=Q[EX.ids[EX.i]];const multi=Array.isArray(q.a);const p=EX.pick[q.id]||[];const L='ABCDE';const done=EX.ids.filter(id=>(EX.pick[id]||[]).length).length;
   $('#v-exam').innerHTML=`<div class="row" style="justify-content:space-between"><span class="progress">第 ${EX.i+1} / ${EX.ids.length} 題・已作答 ${done}</span><span id="tm" style="font:800 28px Archivo,system-ui;color:var(--red)">${fmt(EX.dl-Date.now())}</span></div>
   <div class="qcard" style="margin-top:10px">${multi?'<span class="chip" style="border-color:var(--red);color:var(--red)">複選：選 '+q.a.length+' 個</span>':''}
-  <p class="qen en">${hl(q.q)}</p><div class="row">${sayBtn(q.q,'朗讀題目')}<button class="say" data-go="ex-zh">${EX.zh?'隱藏中文':'顯示中文'}</button></div>
-  ${EX.zh?`<p class="qzh">${esc(q.z)}</p>`:''}${q.ex?`<pre>${esc(q.ex)}</pre>`:''}
-  <div class="opts">${q.o.map((o,i)=>`<button class="opt${p.includes(i)?' sel':''}" data-exo="${i}"><span class="k">${L[i]}</span><span><span class="en">${esc(o)}</span>${EX.zh&&q.oz&&q.oz[i]?`<span class="oz">${esc(q.oz[i])}</span>`:''}</span></button>`).join('')}</div>
+  <p class="qen en gl" data-sent="${esc(q.q)}">${gloss(q.q,true)}</p><div class="row">${sayBtn(q.q,'朗讀題目')}<button class="say" data-go="ex-zh">${EX.zh?'隱藏中文':'顯示中文'}</button></div>
+  ${EX.zh?`<p class="qzh">${esc(q.z)}</p>`:''}${q.ex?`<pre class="gl">${gloss(q.ex,true)}</pre>`:''}
+  <div class="opts">${q.o.map((o,i)=>`<button class="opt${p.includes(i)?' sel':''}" data-exo="${i}"><span class="k">${L[i]}</span><span><span class="en gl">${gloss(o,false)}</span>${EX.zh&&q.oz&&q.oz[i]?`<span class="oz">${esc(q.oz[i])}</span>`:''}</span></button>`).join('')}</div>
   <div class="row"><button class="btn" data-go="ex-prev" ${EX.i?'':'disabled'}>上一題</button>${EX.i+1<EX.ids.length?'<button class="btn pri" data-go="ex-next">下一題</button>':''}<button class="btn${EX.i+1<EX.ids.length?'':' pri'}" data-go="ex-ask">交卷</button></div>
   <p class="sub" style="margin-top:18px">題號（黑色＝已作答，可點選跳題）</p>
   <div class="dots" style="margin-top:6px">${EX.ids.map((id,i)=>`<button class="dot${(EX.pick[id]||[]).length?' f':''}${i===EX.i?' c':''}" data-exi="${i}" aria-label="第 ${i+1} 題">${i+1}</button>`).join('')}</div></div>`}
@@ -670,12 +711,16 @@ const bkCode=()=>'CCNA1:'+JSON.stringify(S);
 const VIEWS={today:vToday,quiz:vQuiz,exam:vExam,words:vWords,lessons:vLessons,subnet:vSubnet,progress:vProgress,backup:vBackup};
 function route(){let h=location.hash.slice(1);if(!VIEWS[h])h='today';
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));
+  const gb=$('#glb');gb.textContent='逐字翻譯：'+(glossOn()?'開':'關');gb.setAttribute('aria-pressed',glossOn());
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+h)&&a.setAttribute('aria-current','page'));
   VIEWS[h]();$('#pop').classList.remove('on')}
 window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 $('#rate').value=S.rate;$('#rate').onchange=e=>{S.rate=e.target.value;save();say('This is the speaking speed.')};
 
-document.addEventListener('click',e=>{const t=e.target.closest('[data-say],[data-w],[data-go],[data-opt],[data-know],[data-close],[data-wf],[data-rev],[data-sayw],[data-wo],[data-les],[data-dom],[data-ex],[data-exo],[data-exi],.t');if(!t)return;const ds=t.dataset;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-say],[data-w],[data-go],[data-opt],[data-know],[data-close],[data-wf],[data-rev],[data-sayw],[data-wo],[data-les],[data-dom],[data-ex],[data-exo],[data-exi],[data-g],[data-my],.t');if(!t)return;const ds=t.dataset;
+  if(ds.g!=null){const sc=t.closest('[data-sent]');return popG(ds.g,sc?sc.dataset.sent:'')}
+  if(ds.my!=null){const k=ds.my;if(S.my[k])delete S.my[k];else{const vi=VW[k];S.my[k]={zh:vi!=null?V[vi][1]:lk(k),s:POPSENT,t:Date.now()};day().w++;toast('已加入我的單字本')}save();
+    if(t.closest('#pop'))popG(k,POPSENT);else $('#pop').classList.remove('on');if(location.hash==='#words'&&!WQ)vWords();return}
   if(ds.ex!=null)return startExam(+ds.ex);
   if(ds.exo!=null){if(!EX||EX.end)return;const q=Q[EX.ids[EX.i]],i=+ds.exo,p=EX.pick[q.id]||[];
     EX.pick[q.id]=Array.isArray(q.a)?(p.includes(i)?p.filter(x=>x!==i):p.concat(i).slice(-q.a.length)):[i];return renderEx()}
@@ -695,6 +740,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-say],[data
   if(t.classList.contains('t')){const tx=t.textContent.replace(/←.*/,'').replace(/\(.*?\)|（.*?）/g,'').trim();return say(tx)}
   switch(ds.go){
     case 'today':location.hash='today';break;
+    case 'words-my':WF='my';location.hash='words';vWords();break;
     case 'words-today':WF='today';location.hash='words';vWords();break;
     case 'quiz-today':startQuiz(dailyQ(),'今日題目');break;
     case 'quiz-mix':startQuiz(shuffle(Q.map(q=>q.id)).slice(0,10),'隨機');break;
@@ -707,6 +753,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-say],[data
     case 'lesson':location.hash='lessons';break;
     case 'sn-new':newSN();vSubnet();break;
     case 'wq':startWQ();break;
+    case 'gloss':S.gloss=!glossOn();save();route();break;
+    case 'quiz-read':startQuiz(shuffle(Q.map(q=>q.id)),'閱讀模式');QS.read=true;renderQuiz();break;
     case 'zh-mode':S.hideZh=!S.hideZh;REVEAL={};save();vWords();break;
     case 'wq-next':WQ.i++;WQ.done=false;WQ.opts=null;renderWQ();break;
     case 'wq-end':WQ=null;vWords();break;
@@ -725,7 +773,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-say],[data
       confirmBox('確定要用這份備份取代目前的成績嗎？',()=>{S=Object.assign(FRESH(),o);save();toast('還原完成！');location.hash='progress'});break}
   }
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.w'))pop(+e.target.dataset.w);if(e.key==='Escape')$('#pop').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.w'))pop(+e.target.dataset.w);if(e.key==='Enter'&&e.target.matches('[data-g]'))e.target.click();if(e.key==='Escape')$('#pop').classList.remove('on')});
 route();
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
