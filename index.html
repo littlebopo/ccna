@@ -581,6 +581,9 @@ async function lookup(raw){const w=String(raw||'').trim().toLowerCase().replace(
       for(const m2 of d[0].meanings||[])for(const df of m2.definitions||[])if(df.example&&!dex)dex=df.example}}catch(e){online=false}
   const [zh2,defz,dexz]=online?await Promise.all([trans(w),def?trans(def):'',dex?trans(dex):'']):['','',''];
   if(dex)ex.push([dex,dexz,'字典例句']);
+  if(ex.length<2){const art=/^[aeiou]/i.test(w)?'an':'a';
+    const T={noun:[`The ${w} is important in networking.`,`Can you explain what ${art} ${w} is?`],verb:[`The engineer needs to ${w} the configuration.`,`We ${w} the network every day.`],adjective:[`This connection is ${w}.`,`It is ${art} ${w} design.`],adverb:[`The router works ${w}.`,`Please do it ${w}.`]}[pos]||[`I want to remember the word "${w}".`,`Please say "${w}" again.`];
+    const need=T.slice(0,2-ex.length);const zs=online?await Promise.all(need.map(trans)):need.map(()=>'');need.forEach((e,i)=>ex.push([e,zs[i],'簡單例句（自動產生）']))}
   if(!ADD||ADD.w!==w)return;
   ADD={w,zh:builtIn||zh2,zh2:builtIn&&zh2&&zh2!==builtIn?zh2:'',ph,pos,def,defz,ex,
     err:!online?'連不到網路字典（沒有網路，或在 Claude 預覽頁裡不能連外）。可以自己填中文意思和例句。':(!builtIn&&!zh2&&!def?'字典查不到這個字，請確認拼字，或自己填中文意思。':'')};myWords()}
