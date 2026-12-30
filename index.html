@@ -36,6 +36,9 @@ ruby.g rt{font:500 12px/1.15 -apple-system,"PingFang TC","Microsoft JhengHei",sa
 .opt ruby.g{cursor:inherit}.opt ruby.g rt{color:var(--mut)}
 .g[data-g]:hover{background:color-mix(in srgb,var(--red) 10%,transparent)}
 .g.ph{border-bottom:2px dotted var(--red)}
+.addin{min-height:46px;font-size:16px;padding:6px 12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:min(420px,100%)}
+.fl{display:grid;gap:4px;font-size:14px;color:var(--mut);margin-top:6px}.fl .addin{color:var(--ink)}
+.exl{border-left:3px solid var(--line);padding:4px 0 4px 10px;margin:4px 0}
 .review details{border-bottom:1px solid var(--line);padding:10px 0}.review summary{cursor:pointer;font-weight:700}
 .num,.en{font-family:"Archivo","Noto Sans TC",sans-serif}
 .band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
@@ -443,7 +446,7 @@ const short=z=>String(z).replace(/（.*?）|\(.*?\)/g,'').trim();
 const PH=Object.keys(VW).filter(k=>k.includes(' ')).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
 const TOK=new RegExp('('+PH.join('|')+')(?![A-Za-z0-9-])|([A-Za-z][A-Za-z0-9-]*)','gi');
 function lk(w){w=String(w).toLowerCase();if(GL[w])return GL[w];if(VW[w]!=null)return short(V[VW[w]][1]);
-  for(const [a,b] of [['ies','y'],['es',''],['s',''],['ed',''],['ed','e'],['ing',''],['ing','e']])if(w.endsWith(a)){const r=w.slice(0,-a.length)+b;if(GL[r])return GL[r];if(VW[r]!=null)return short(V[VW[r]][1])}return ''}
+  for(const [a,b] of [['ies','y'],['es',''],['s',''],['ed',''],['ed','e'],['ing',''],['ing','e']])if(w.endsWith(a)){const r=w.slice(0,-a.length)+b;if(GL[r])return GL[r];if(VW[r]!=null)return short(V[VW[r]][1])}if(S.my&&S.my[w])return short(S.my[w].zh);return ''}
 const glossOn=()=>S.gloss!==false;
 /* 把英文句子變成「每個字上方有中文」；tap=true 時每個字可以點 */
 function gloss(t,tap){t=String(t);let out='',last=0;
@@ -545,13 +548,13 @@ function answer(){const q=Q[QS.ids[QS.i]];const ans=Array.isArray(q.a)?q.a:[q.a]
 /* ---- words ---- */
 let WF='today',WQ=null,REVEAL={};
 function vWords(){const el=$('#v-words');
-  if(WQ)return renderWQ();
+  if(WQ)return renderWQ();if(MR)return renderMR();
   if(WF==='my')return myWords();
   let list;if(WF==='today')list=dailyW();else if(WF==='unknown')list=V.map((v,i)=>i).filter(i=>!S.known[i]);else if(WF==='known')list=V.map((v,i)=>i).filter(i=>S.known[i]);else list=V.map((v,i)=>i).filter(i=>WF==='all'||V[i][4]===WF);
   const kn=Object.keys(S.known).length;
   const f=[['today','今日 8 字'],['my','我的單字本（'+Object.keys(S.my).length+'）'],['all','全部'],...Object.entries(WCAT),['unknown','還沒記住'],['known','已記住']];
   el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:end"><div><h2>英文單字</h2><p class="sub">${V.length} 個 CCNA 考試常見英文，已記住 ${kn} 個。點英文單字就會念給你聽。${S.hideZh?'現在是自我測驗模式：中文被遮住，點一下才會出現。':''}</p></div>
-  <div class="row"><button class="btn" data-go="zh-mode">${S.hideZh?'顯示全部中文':'遮住中文（自我測驗）'}</button><button class="btn pri" data-go="wq">聽音選意思小測驗</button></div></div>
+  <div class="row"><button class="btn" data-go="add-word">＋ 新增單字</button><button class="btn" data-go="zh-mode">${S.hideZh?'顯示全部中文':'遮住中文（自我測驗）'}</button><button class="btn pri" data-go="wq">聽音選意思小測驗</button></div></div>
   <div class="bar ok" style="margin:12px 0 16px"><span style="width:${kn/V.length*100}%"></span></div>
   <div class="filters">${f.map(([k,n])=>`<button class="btn sm${WF===k?' on':''}" data-wf="${k}">${n}</button>`).join('')}</div>
   ${list.length?`<div class="grid">${list.map(i=>{const v=V[i];const show=!S.hideZh||REVEAL[i]||S.known[i];return `<div class="wc${S.known[i]?' known':''}">
@@ -559,14 +562,73 @@ function vWords(){const el=$('#v-words');
    <div class="zh${show?'':' hide'}" data-rev="${i}" title="點一下看中文">${esc(v[1])}</div>
    <div class="s"><span class="en gl" data-sent="${esc(v[2])}">${gloss(v[2],true)}</span><br>${show?esc(v[3]):''}</div>
    <div class="row" style="margin-top:auto">${sayBtn(vSay(v),'單字')}${sayBtn(v[2],'例句')}<button class="say" data-know="${i}">${S.known[i]?'已記住 ✓':'我記住了'}</button></div></div>`}).join('')}</div>`:'<p>這裡目前沒有單字。</p>'}`}
+/* ---- 我的單字本：自己新增單字 + 複習 ---- */
+let ADD=null,MR=null;
+const POS={noun:'名詞',verb:'動詞',adjective:'形容詞',adverb:'副詞',preposition:'介系詞',conjunction:'連接詞',pronoun:'代名詞',interjection:'感嘆詞'};
+const isZh=x=>/[\u4e00-\u9fff]/.test(x||'');
+async function trans(t){try{const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(t)+'&langpair=en|zh-TW').then(r=>r.json());
+  let z=(r.responseData&&r.responseData.translatedText)||'';if(!isZh(z)){const m=(r.matches||[]).find(m=>isZh(m.translation));z=m?m.translation:''}
+  return String(z).replace(/<[^>]*>/g,'').trim()}catch(e){return ''}}
+function localEx(w){const re=new RegExp('(^|[^A-Za-z])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(s|es|ed|ing)?([^A-Za-z]|$)','i');const out=[];
+  Q.forEach(q=>{if(re.test(q.q))out.push([q.q,q.z,'CCNA 題目'])});V.forEach(v=>{if(re.test(v[2]))out.push([v[2],v[3],'單字例句'])});return out.slice(0,3)}
+async function lookup(raw){const w=String(raw||'').trim().toLowerCase().replace(/\s+/g,' ');
+  if(!/^[a-z][a-z0-9 '\-]{0,39}$/.test(w)){toast('請輸入英文單字（英文字母，最多 40 個）');return}
+  ADD={w,loading:true};myWords();
+  const builtIn=VW[w]!=null?short(V[VW[w]][1]):(GL[w]||'');const ex=localEx(w);let ph='',pos='',def='',dex='',online=true;
+  try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w));const d=r.ok?await r.json():null;
+    if(d&&d[0]){ph=d[0].phonetic||(d[0].phonetics||[]).map(x=>x.text).find(Boolean)||'';const m=d[0].meanings&&d[0].meanings[0];
+      if(m){pos=m.partOfSpeech||'';def=(m.definitions[0]||{}).definition||''}
+      for(const m2 of d[0].meanings||[])for(const df of m2.definitions||[])if(df.example&&!dex)dex=df.example}}catch(e){online=false}
+  const [zh2,defz,dexz]=online?await Promise.all([trans(w),def?trans(def):'',dex?trans(dex):'']):['','',''];
+  if(dex)ex.push([dex,dexz,'字典例句']);
+  if(!ADD||ADD.w!==w)return;
+  ADD={w,zh:builtIn||zh2,zh2:builtIn&&zh2&&zh2!==builtIn?zh2:'',ph,pos,def,defz,ex,
+    err:!online?'連不到網路字典（沒有網路，或在 Claude 預覽頁裡不能連外）。可以自己填中文意思和例句。':(!builtIn&&!zh2&&!def?'字典查不到這個字，請確認拼字，或自己填中文意思。':'')};myWords()}
+function addBox(){const a=ADD;let h=`<form id="addf" class="row"><input id="addw" class="addin" value="${a?esc(a.w):''}" placeholder="輸入英文單字，例如 redundant" autocapitalize="none" autocomplete="off" spellcheck="false" aria-label="要新增的英文單字"><button class="btn pri">查詢</button></form>`;
+  if(a&&a.loading)return h+'<p>查詢中，請稍等…</p>';
+  if(!a)return h;
+  return h+`<div class="wc" style="margin-top:12px;max-width:680px">
+  <div class="row" style="justify-content:space-between"><span class="wd en">${esc(a.w)}</span>${a.ph?`<span class="en" style="color:var(--mut)">${esc(a.ph)}</span>`:''}</div>
+  <div class="row">${sayBtn(a.w,'聽發音')}${a.pos?`<span class="chip">${esc(POS[a.pos]||a.pos)}</span>`:''}</div>
+  ${a.err?`<p style="color:var(--red);margin:4px 0">${esc(a.err)}</p>`:''}
+  <label class="fl">中文意思（可以自己修改）<input id="addzh" class="addin" value="${esc(a.zh||'')}" placeholder="例如：多餘的；備援的"></label>
+  ${a.zh2?`<div class="s">一般翻譯：${esc(a.zh2)}</div>`:''}
+  ${a.def?`<div class="s">英文解釋：<span class="en">${esc(a.def)}</span>${a.defz?'<br>'+esc(a.defz):''}</div>`:''}
+  <b style="margin-top:6px">例句</b>
+  ${a.ex.length?a.ex.map(([e,z,src])=>`<div class="exl"><span class="chip">${esc(src)}</span><div class="en gl" data-sent="${esc(e)}">${gloss(e,true)}</div><div class="s">${esc(z||'')}</div>${sayBtn(e,'聽例句')}</div>`).join(''):'<div class="s">沒有找到例句，可以自己寫一句。</div>'}
+  <label class="fl">自己加一句例句（可以不填）<input id="addown" class="addin" maxlength="200" placeholder="例如 The router has a redundant link."></label>
+  <div class="row"><button class="btn pri" data-go="add-save">存到我的單字本</button><button class="btn" data-go="add-cancel">取消</button></div></div>`}
+async function saveAdd(){const a=ADD;if(!a||a.loading)return;const zh=$('#addzh').value.trim();if(!zh){toast('請先填中文意思');return}
+  const own=$('#addown').value.trim().slice(0,200);const ex=a.ex.slice();
+  if(own){toast('翻譯你的例句中…');ex.unshift([own,await trans(own),'我的例句'])}
+  const old=S.my[a.w];S.my[a.w]={zh,s:ex[0]?ex[0][0]:'',t:Date.now(),ph:a.ph||'',pos:a.pos||'',def:a.def||'',defz:a.defz||'',ex:ex.slice(0,4),lv:old?old.lv||0:0};
+  if(!old)day().w++;save();ADD=null;toast('已存到我的單字本');myWords()}
 function myWords(){const el=$('#v-words');const E=Object.entries(S.my).sort((a,b)=>b[1].t-a[1].t);
   const f=[['today','今日 8 字'],['my','我的單字本（'+E.length+'）'],['all','全部'],...Object.entries(WCAT),['unknown','還沒記住'],['known','已記住']];
-  el.innerHTML=`<h2>我的單字本</h2><p class="sub">在題目、例句裡點一下看不懂的字，按「加入我的單字本」，就會收集到這裡，連同它出現的句子。</p>
+  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:end"><div><h2>我的單字本</h2><p class="sub">自己新增想背的英文單字，或在題目裡點不會的字收進來。</p></div>
+  ${E.length?`<button class="btn pri" data-go="mr-start">複習我的單字（${Math.min(15,E.length)} 個）</button>`:''}</div>
   <div class="filters" style="margin-top:12px">${f.map(([k,n])=>`<button class="btn sm${WF===k?' on':''}" data-wf="${k}">${n}</button>`).join('')}</div>
-  ${E.length?`<div class="grid">${E.map(([k,o])=>`<div class="wc"><button class="wd en" data-say="${esc(VW[k]!=null?vSay(V[VW[k]]):k)}">${esc(k)}</button>
-   <div class="zh">${esc(o.zh)}</div>${o.s?`<div class="s"><span class="en gl" data-sent="${esc(o.s)}">${gloss(o.s.length>160?o.s.slice(0,160)+'…':o.s,true)}</span></div>`:''}
-   <div class="row" style="margin-top:auto">${sayBtn(VW[k]!=null?vSay(V[VW[k]]):k,'單字')}${o.s?sayBtn(o.s,'句子'):''}<button class="say" data-my="${esc(k)}">移除</button></div></div>`).join('')}</div>`
-  :'<div class="note">單字本還是空的。去「題庫練習」做題時，點題目裡看不懂的英文字，再按「加入我的單字本」試試看。</div>'}`}
+  <h3 style="margin-top:6px">新增單字</h3>${addBox()}
+  <h3>已收集 ${E.length} 個</h3>
+  ${E.length?`<div class="grid">${E.map(([k,o])=>{const ex=o.ex&&o.ex.length?o.ex:(o.s?[[o.s,'','']]:[]);const sp=VW[k]!=null?vSay(V[VW[k]]):k;const lv=o.lv||0;
+   return `<div class="wc${lv>=3?' known':''}"><div class="row" style="justify-content:space-between"><button class="wd en" data-say="${esc(sp)}">${esc(k)}</button><span class="chip">${lv>=3?'已熟記':lv?'熟悉度 '+lv+'/3':'新單字'}</span></div>
+   ${o.ph?`<div class="en" style="color:var(--mut);font-size:14px">${esc(o.ph)}${o.pos?'・'+esc(POS[o.pos]||o.pos):''}</div>`:''}
+   <div class="zh">${esc(o.zh)}</div>
+   ${ex.slice(0,2).map(([e,z])=>`<div class="s"><span class="en gl" data-sent="${esc(e)}">${gloss(e.length>160?e.slice(0,160)+'…':e,true)}</span>${z?'<br>'+esc(z):''}</div>`).join('')}
+   <div class="row" style="margin-top:auto">${sayBtn(sp,'單字')}${ex[0]?sayBtn(ex[0][0],'例句'):''}<button class="say" data-my="${esc(k)}">移除</button></div></div>`}).join('')}</div>`
+  :'<div class="note">單字本還是空的。在上面輸入一個英文單字試試看，或去「題庫練習」點題目裡不會的字。</div>'}`;
+  const fm=$('#addf');if(fm)fm.onsubmit=e=>{e.preventDefault();lookup($('#addw').value)}}
+function renderMR(){const el=$('#v-words');
+  if(MR.i>=MR.k.length){el.innerHTML=`<h2>複習完成：記住 ${MR.ok} / ${MR.k.length} 個</h2><p>「還不熟」的單字下次會優先出現。每個字答「記住了」3 次，就會標成已熟記。</p><div class="row"><button class="btn pri" data-go="mr-start">再複習一次</button><button class="btn" data-go="mr-end">回單字本</button></div>`;MR=null;return}
+  const k=MR.k[MR.i],o=S.my[k];if(!o){MR.i++;return renderMR()}const sp=VW[k]!=null?vSay(V[VW[k]]):k;const ex=o.ex&&o.ex.length?o.ex:(o.s?[[o.s,'','']]:[]);
+  el.innerHTML=`<div class="row" style="justify-content:space-between"><span class="progress">複習我的單字 ${MR.i+1} / ${MR.k.length}</span><button class="btn sm" data-go="mr-end">結束</button></div>
+  <div class="qcard" style="margin-top:10px;text-align:center"><div class="score en" style="font-size:clamp(40px,10vw,72px);overflow-wrap:anywhere">${esc(k)}</div>
+  ${o.ph?`<div class="en" style="color:var(--mut)">${esc(o.ph)}</div>`:''}
+  <div class="row" style="justify-content:center;margin:10px 0">${sayBtn(sp,'再聽一次')}</div>
+  ${MR.show?`<div style="font-size:24px;font-weight:700;margin:8px 0">${esc(o.zh)}</div>${ex[0]?`<div class="s" style="text-align:left;max-width:560px;margin:0 auto"><span class="en gl" data-sent="${esc(ex[0][0])}">${gloss(ex[0][0],true)}</span>${ex[0][1]?'<br>'+esc(ex[0][1]):''}<br>${sayBtn(ex[0][0],'聽例句')}</div>`:''}
+   <p>你剛剛有想起來嗎？</p><div class="row" style="justify-content:center"><button class="btn pri" data-go="mr-yes">記住了</button><button class="btn" data-go="mr-no">還不熟</button></div>`
+  :`<p>先想想看它是什麼意思，再看答案。</p><button class="btn pri" data-go="mr-show">看答案</button>`}</div>`;
+  if(!MR.show)setTimeout(()=>say(sp),250)}
 function startWQ(){const pool=shuffle(dailyW().concat(shuffle(V.map((v,i)=>i)).slice(0,10))).filter((x,i,a)=>a.indexOf(x)===i).slice(0,10);
   WQ={ids:pool,i:0,done:false,score:0,opts:null};renderWQ()}
 function renderWQ(){const el=$('#v-words');
@@ -753,6 +815,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-say],[data
     case 'lesson':location.hash='lessons';break;
     case 'sn-new':newSN();vSubnet();break;
     case 'wq':startWQ();break;
+    case 'add-word':WF='my';MR=null;WQ=null;if(location.hash!=='#words')location.hash='words';myWords();setTimeout(()=>{try{$('#addw').focus()}catch(e){}},50);break;
+    case 'add-save':saveAdd();break;
+    case 'add-cancel':ADD=null;myWords();break;
+    case 'mr-start':{const ks=Object.keys(S.my);if(!ks.length)break;MR={k:shuffle(ks).sort((a,b)=>(S.my[a].lv||0)-(S.my[b].lv||0)).slice(0,15),i:0,show:false,ok:0};renderMR();break}
+    case 'mr-show':MR.show=true;renderMR();break;
+    case 'mr-yes':{const o=S.my[MR.k[MR.i]];if(o){o.lv=Math.min(3,(o.lv||0)+1)}MR.ok++;day().w++;save();MR.i++;MR.show=false;renderMR();break}
+    case 'mr-no':{const o=S.my[MR.k[MR.i]];if(o)o.lv=0;save();MR.i++;MR.show=false;renderMR();break}
+    case 'mr-end':MR=null;WF='my';myWords();break;
     case 'gloss':S.gloss=!glossOn();save();route();break;
     case 'quiz-read':startQuiz(shuffle(Q.map(q=>q.id)),'閱讀模式');QS.read=true;renderQuiz();break;
     case 'zh-mode':S.hideZh=!S.hideZh;REVEAL={};save();vWords();break;
